@@ -33,6 +33,14 @@ echo 'candidate ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/91-candidate; chmod 440
 install -d -m 700 -o candidate -g candidate /home/candidate/.kube
 install -m 600 -o candidate -g candidate /etc/rancher/k3s/k3s.yaml /home/candidate/.kube/config
 grep -q 'kubectl completion' /home/candidate/.bashrc || echo 'source <(kubectl completion bash)' >> /home/candidate/.bashrc
+# k3s kubectl reads /etc/rancher/k3s/k3s.yaml, which is root-only (mode 600).
+# Point the practice user at the copy in ~/.kube/config.
+kube_line='export KUBECONFIG=$HOME/.kube/config'
+for f in /home/candidate/.bashrc /home/candidate/.profile; do
+  grep -qxF "$kube_line" "$f" || echo "$kube_line" >> "$f"
+done
+printf '%s\n' "$kube_line" > /etc/profile.d/lab-kubeconfig.sh
+chmod 644 /etc/profile.d/lab-kubeconfig.sh
 cat > /etc/ssh/sshd_config.d/50-lab.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
