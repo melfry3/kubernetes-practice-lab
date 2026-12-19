@@ -33,3 +33,13 @@ if (-not (Get-VM -Name $vmName -ErrorAction SilentlyContinue)) {
   Set-VMFirmware -VMName $vmName -FirstBootDevice $dvd
 }
 Get-VM -Name $vmName | Format-List Name, State, ProcessorCount, MemoryStartup, AutomaticStartAction | Out-String
+
+Write-Host ""
+Write-Host "SSH address: 192.168.77.10"
+Write-Host "Practice login: ssh -i $root\keys\lab_key candidate@192.168.77.10"
+Write-Host "Admin login:    ssh -i $root\keys\admin_key labadmin@192.168.77.10"
+Write-Host "Lab files:      $root"
+Write-Host "Keys:           $root\keys"
+Write-Host "ISOs:           $root\iso"
+Write-Host "VM disk:        $vmDir"
+Write-Host "Repo:           $((Get-Location).Path)"

@@ -17,6 +17,8 @@ Follow the "Stand the lab up" section in `README.md`. Those steps are the source
 - Hyper-V commands that create a switch, a NAT network, or a VM need an elevated PowerShell window. If elevation is denied, stop and tell them which step needs admin rights.
 - The seed ISO volume label must be `cidata`.
 - After the unattended install, wait until the VM is `Off`, then remove both DVD drives before starting it again. Otherwise it can boot the installer again.
+- If the console stops at `Continue with autoinstall? (yes|no)`, answer `yes`. The install waits there until someone confirms.
+- If SSH reports that the remote host identification changed, remove the old saved key with `ssh-keygen -R 192.168.77.10` and retry. That happens after the VM is rebuilt.
 - `provision.sh` must run as root, and `/tmp/lab-bundle` must contain `opt-lab/`, `provision.sh`, and `lab_key.pub`.
 
 ## Check an existing lab

@@ -58,7 +58,13 @@ powershell -ExecutionPolicy Bypass -File .\setup\create-vm.ps1
 Start-VM k8s-lab
 ```
 
+When the script finishes, it prints the SSH address `192.168.77.10` and the folders for the keys, ISOs, VM disk, and repo. The practice key is `C:\Labs\k8s-lab\keys\lab_key`.
+
 The installer runs unattended and powers the VM off when it finishes. Wait until `Get-VM k8s-lab` shows `Off`. That usually takes several minutes.
+
+If the VM console stops at `Continue with autoinstall? (yes|no)`, type `yes` and press Enter. Ubuntu asks this when `autoinstall` is not on the kernel command line. The install does not continue until that answer.
+
+If SSH says `REMOTE HOST IDENTIFICATION HAS CHANGED`, the saved host key is from an earlier VM at `192.168.77.10`. Remove it with `ssh-keygen -R 192.168.77.10`, then connect again.
 
 8. Remove the install discs so the VM boots from its disk, then start it.
 
