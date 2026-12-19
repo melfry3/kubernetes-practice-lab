@@ -10,6 +10,7 @@ Hands-on Kubernetes scenarios on a single-node K3s VM. Each scenario starts brok
 - `setup/create-vm.ps1` creates the Hyper-V VM, the internal switch, and the NAT network.
 - `docs/Lab-Guide.md` is the walkthrough guide.
 - `docs/lab-notes.html` is the one-page notes sheet.
+- `docs/lab-notes.pdf` is the printable notes.
 - `docs/Lab-ANSWERS-spoilers.md` is the answer key. Don't open it until you have passed a scenario or given up on it.
 - Scenario titles are removed from the `lab start` screen.
 - `AGENTS.md` tells an AI agent how to stand the lab up and how to check it.
