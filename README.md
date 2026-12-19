@@ -37,8 +37,8 @@ New-Item -ItemType Directory -Force -Path C:\Labs\k8s-lab\iso, C:\Labs\k8s-lab\k
 4. Create two SSH keys. `admin_key` is for the install user `labadmin`. `lab_key` is for the practice user `candidate`.
 
 ```powershell
-ssh-keygen -t ed25519 -f C:\Labs\k8s-lab\keys\admin_key -N '""' -C k8s-lab-admin
-ssh-keygen -t ed25519 -f C:\Labs\k8s-lab\keys\lab_key -N '""' -C k8s-lab
+ssh-keygen -t ed25519 -f C:\Labs\k8s-lab\keys\admin_key -N "" -C k8s-lab-admin
+ssh-keygen -t ed25519 -f C:\Labs\k8s-lab\keys\lab_key -N "" -C k8s-lab
 ```
 
 5. Fill in `setup/user-data`. Replace `REPLACE_WITH_ADMIN_PUBLIC_KEY` with the single line in `C:\Labs\k8s-lab\keys\admin_key.pub`. Replace `REPLACE_WITH_PASSWORD_HASH` with a SHA-512 hash. In WSL, `openssl passwd -6` prints one. Keep the quotes around the hash.
