@@ -91,6 +91,26 @@ sudo bash /tmp/lab-bundle/provision.sh
 
 Wait for `PROVISION_DONE`.
 
+Windows `scp` drops the executable bit on the scenario setup scripts. Those scripts are what build and import the image for scenarios that start with the image already prepared, including scenario 9. Provisioning now restores that bit, and `lab start` runs `setup.sh` even if the bit is missing.
+
+To confirm the image was built, look at the tag in `~/app/k8s/deployment.yaml`, then check both stores:
+
+```bash
+grep -n image ~/app/k8s/*.yaml
+docker images
+sudo k3s crictl images
+```
+
+Scenarios 2 through 5 and 7 through 14 prepare their image during `lab start`. The image name in the Deployment should appear in `sudo k3s crictl images`. If it is missing, the pod goes to `ErrImagePull` for a reason the scenario did not plant. Build and import it from `~/app`:
+
+```bash
+docker build -t IMAGE:TAG .
+docker save IMAGE:TAG | sudo k3s ctr images import -
+sudo k3s crictl images | grep IMAGE
+```
+
+Scenarios 1, 6, 15, and 16 leave the image build to you, so a missing image there is expected.
+
 10. Connect as the practice user and confirm the lab answers.
 
 ```powershell

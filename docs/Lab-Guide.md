@@ -166,7 +166,16 @@ lab status        # current scenario and time on it
 lab reset         # clean slate
 ~~~
 
-`lab start` always wipes everything first, so you can redo any scenario as often as you like. You have passwordless `sudo` on the lab VM (you'll need it for `sudo k3s ctr images import`). **Typing `sudo cat /opt/lab/solutions/...` is cheating.**
+`lab start` always wipes everything first, so you can redo any scenario as often as you like. For scenarios 2 through 5 and 7 through 14, setup also builds the scenario image and imports it into K3s. After `lab start`, confirm that image is present before you debug the pod:
+
+```bash
+grep -n image ~/app/k8s/*.yaml
+sudo k3s crictl images
+```
+
+If the Deployment's image is not listed, setup did not leave it in K3s. Build and import it from `~/app` with `docker build -t IMAGE:TAG .` and `docker save IMAGE:TAG | sudo k3s ctr images import -`. A Windows copy of the lab can drop the executable bit on the setup scripts; provisioning restores it, and `lab start` runs those scripts with bash even when the bit is missing. Scenarios 1, 6, 15, and 16 expect you to build the image yourself.
+
+You have passwordless `sudo` on the lab VM (you'll need it for `sudo k3s ctr images import`). **Typing `sudo cat /opt/lab/solutions/...` is cheating.**
 
 ---
 

@@ -51,6 +51,9 @@ systemctl reload ssh || systemctl reload sshd || true
 rm -rf /opt/lab && cp -a "$B/opt-lab" /opt/lab && chown -R root:root /opt/lab
 chmod 755 /opt/lab /opt/lab/bin /opt/lab/scenarios /opt/lab/bin/lab
 chmod 700 /opt/lab/private /opt/lab/solutions /opt/lab/private/lab-root
+# scp from Windows does not keep the executable bit. Setup still runs via bash,
+# and this restores +x so the scripts match the repo.
+chmod 700 /opt/lab/private/*/setup.sh 2>/dev/null || true
 ln -sf /opt/lab/bin/lab /usr/local/bin/lab
 install -d -m 755 /var/lib/lab
 docker pull -q node:20-alpine >/dev/null

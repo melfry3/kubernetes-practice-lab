@@ -20,7 +20,9 @@ case "$action" in
     cp -a $LAB/scenarios/$n/app/. "$home/app/"
     { echo "# Scenario $((10#$n))"; echo; cat $LAB/scenarios/$n/brief.txt; } > "$home/app/README.md"
     APP="$home/app"
-    if [ -x $LAB/private/$n/setup.sh ]; then
+    # Run setup whenever the file exists. A copy from Windows often drops the
+    # executable bit, and skipping setup leaves the scenario image unbuilt.
+    if [ -f $LAB/private/$n/setup.sh ]; then
       ( cd "$APP" && APP="$APP" bash $LAB/private/$n/setup.sh ) || { echo "Setup step failed - tell Casey."; }
     fi
     chown -R "$user:$user" "$home/app"
