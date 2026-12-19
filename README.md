@@ -9,7 +9,7 @@ Hands-on Kubernetes scenarios on a single-node K3s VM. Each scenario starts brok
 - `docs/Lab-Guide.md` is the setup and walkthrough guide.
 - `docs/lab-notes.html` is the one-page notes sheet.
 - `docs/Lab-ANSWERS-spoilers.md` is the answer key. Don't open it until you have passed a scenario or given up on it.
-- `pending-corrections/lab-root` is a prepared change that removes scenario titles from the `lab start` screen. It is not applied yet.
+- Scenario titles are removed from the `lab start` screen.
 
 ## Commands
 
