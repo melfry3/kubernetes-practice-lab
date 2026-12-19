@@ -466,6 +466,16 @@ Fitted around your calendar: Tue Dec 15 Docusign 8:45 AM and Vertafore 1:00 PM; 
 - **Ask:** "Is this K3s? Is Docker on this host? Which namespace should I use? Anything off-limits?"
 - **No Docker?** They may use `nerdctl`, `podman` or `buildah`; the build syntax is nearly the same, and the import step still applies. Google "k3s import image from docker".
 - **kubectl permission denied** or "connection refused localhost:8080": kubeconfig problem (scenario 13). `sudo k3s kubectl ...` works as a fallback.
+  kubectl reads `~/.kube/config` (or `$KUBECONFIG`). K3s writes `/etc/rancher/k3s/k3s.yaml`, and only root can read it. Give your user a readable copy:
+
+  ```bash
+  mkdir -p ~/.kube
+  sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+  sudo chown $USER: ~/.kube/config
+  chmod 600 ~/.kube/config
+  ```
+
+  If the task says kubectl must work without sudo, the fallback is not enough.
 - **One change at a time**, then re-check. Say what changed.
 - **Finish line:** `curl` through the Service, and say what it returned.
 
