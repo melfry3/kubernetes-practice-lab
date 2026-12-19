@@ -1,0 +1,3 @@
+profile-api is Running and Ready, its Service has endpoints, yet every curl
+through the Service fails. Find out why and fix it.
+Done when: curl through the profile-api Service returns "ok":true.

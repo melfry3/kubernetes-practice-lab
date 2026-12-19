@@ -1,0 +1,1 @@
+kubectl describe pod -l app=metrics-api and read Events: look for "Readiness probe failed" and "Liveness probe failed".

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Kubernetes practice lab - candidate-facing command
+LAB=/opt/lab
+usage() {
+  cat <<'EOF'
+Usage:
+  lab list              list all scenarios
+  lab start N           wipe the cluster + ~/app, then set up scenario N
+  lab brief [N]         show the task for scenario N (default: current)
+  lab hint N [1|2|3]    progressive hints (1 = nudge, 3 = nearly the answer)
+  lab check [N]         check whether scenario N is solved (default: current)
+  lab status            which scenario is running and for how long
+  lab reset             wipe the cluster, images and ~/app (clean slate)
+EOF
+}
+pad() { printf '%02d' "$((10#$1))"; }
+cur() { cat /var/lib/lab/current 2>/dev/null | cut -d' ' -f1; }
+cmd="$1"; shift || true
+case "$cmd" in
+  list)
+    printf '%-4s %-10s %-5s %s\n' "#" "TYPE" "MIN" "TITLE"
+    for d in "$LAB"/scenarios/*/; do
+      n=$(basename "$d"); . "$d/meta"
+      printf '%-4s %-10s %-5s %s\n' "$((10#$n))" "$LEVEL" "$MINUTES" "$TITLE"
+    done ;;
+  start)
+    [ -z "$1" ] && { usage; exit 1; }
+    n=$(pad "$1"); [ -d "$LAB/scenarios/$n" ] || { echo "No scenario $1 (try: lab list)"; exit 1; }
+    sudo "$LAB/private/lab-root" start "$n" "$USER" ;;
+  brief)
+    n=$(pad "${1:-$(cur)}" 2>/dev/null); [ -d "$LAB/scenarios/$n" ] || { echo "No scenario selected. Try: lab list"; exit 1; }
+    . "$LAB/scenarios/$n/meta"; echo "Scenario $((10#$n)): $TITLE  [$LEVEL, target $MINUTES min]"; echo; cat "$LAB/scenarios/$n/brief.txt" ;;
+  hint)
+    [ -z "$1" ] && { echo "Usage: lab hint N [1|2|3]"; exit 1; }
+    n=$(pad "$1"); k="${2:-1}"
+    f="$LAB/scenarios/$n/hint$k.txt"
+    [ -f "$f" ] || { echo "No hint $k for scenario $1 (hints are 1, 2, 3)"; exit 1; }
+    echo "--- Scenario $((10#$n)), hint $k of 3 ---"; cat "$f" ;;
+  check)
+    n=$(pad "${1:-$(cur)}" 2>/dev/null); [ -d "$LAB/scenarios/$n" ] || { echo "No scenario selected. Try: lab check N"; exit 1; }
+    sudo "$LAB/private/lab-root" check "$n" "$USER" ;;
+  status)
+    sudo "$LAB/private/lab-root" status x "$USER" ;;
+  reset)
+    sudo "$LAB/private/lab-root" reset x "$USER" ;;
+  *) usage ;;
+esac

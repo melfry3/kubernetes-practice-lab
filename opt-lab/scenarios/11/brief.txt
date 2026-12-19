@@ -1,0 +1,2 @@
+payments-api never even starts: no logs at all. Fix it.
+Done when: Ready with 0 restarts and curl through payments-api returns "ok":true.

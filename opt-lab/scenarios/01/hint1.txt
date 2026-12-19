@@ -1,0 +1,5 @@
+Work in order: build -> deploy -> look.
+  cd ~/app && docker build -t hello-api:1.0 .
+  kubectl apply -f k8s/
+  kubectl get pods        (watch with: kubectl get pods -w, Ctrl+C to stop)
+What STATUS does the pod show? What does 'kubectl describe pod <name>' say under Events?

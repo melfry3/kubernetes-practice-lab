@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Provision the Kubernetes practice VM. Run as root: sudo bash /tmp/lab-bundle/provision.sh
+set -euo pipefail
+B=/tmp/lab-bundle
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq docker.io nodejs npm curl jq git vim nano bash-completion >/dev/null
+systemctl enable --now docker
+# Docker sets the iptables FORWARD policy to DROP, which can cut K3s pod-to-pod traffic. Keep it ACCEPT (lab VM only).
+cat > /etc/systemd/system/lab-forward-accept.service <<'EOF'
+[Unit]
+Description=Lab: keep iptables FORWARD policy ACCEPT for K3s pod networking
+After=docker.service
+Wants=docker.service
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'iptables -P FORWARD ACCEPT; command -v iptables-legacy >/dev/null && iptables-legacy -P FORWARD ACCEPT || true'
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload; systemctl enable --now lab-forward-accept.service
+if ! command -v k3s >/dev/null; then
+  curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --write-kubeconfig-mode 600" sh -
+fi
+for i in $(seq 1 60); do k3s kubectl get nodes 2>/dev/null | grep -q ' Ready' && break; sleep 3; done
+id candidate >/dev/null 2>&1 || useradd -m -s /bin/bash -G docker candidate
+usermod -aG docker candidate
+passwd -l candidate >/dev/null
+install -d -m 700 -o candidate -g candidate /home/candidate/.ssh
+install -m 600 -o candidate -g candidate "$B/lab_key.pub" /home/candidate/.ssh/authorized_keys
+echo 'candidate ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/91-candidate; chmod 440 /etc/sudoers.d/91-candidate
+install -d -m 700 -o candidate -g candidate /home/candidate/.kube
+install -m 600 -o candidate -g candidate /etc/rancher/k3s/k3s.yaml /home/candidate/.kube/config
+grep -q 'kubectl completion' /home/candidate/.bashrc || echo 'source <(kubectl completion bash)' >> /home/candidate/.bashrc
+cat > /etc/ssh/sshd_config.d/50-lab.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+EOF
+systemctl reload ssh || systemctl reload sshd || true
+rm -rf /opt/lab && cp -a "$B/opt-lab" /opt/lab && chown -R root:root /opt/lab
+chmod 755 /opt/lab /opt/lab/bin /opt/lab/scenarios /opt/lab/bin/lab
+chmod 700 /opt/lab/private /opt/lab/solutions /opt/lab/private/lab-root
+ln -sf /opt/lab/bin/lab /usr/local/bin/lab
+install -d -m 755 /var/lib/lab
+docker pull -q node:20-alpine >/dev/null
+cat > /etc/motd <<'EOF'
+
+  Kubernetes practice lab  (K3s single node + Docker)
+  ---------------------------------------------------
+  lab list          see the scenarios
+  lab start 1       begin scenario 1 (wipes the cluster first)
+  lab hint 1 1      first hint      |   lab check 1   am I done?
+  lab reset         clean slate
+
+EOF
+chmod -x /etc/update-motd.d/* 2>/dev/null || true
+echo PROVISION_DONE
+k3s --version | head -1; docker --version; node --version

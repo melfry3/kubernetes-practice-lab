@@ -1,0 +1,6 @@
+Two fixes in k8s/service.yaml:
+  selector:  app: catalog        (must match the pod label)
+  targetPort: 3000               (the app listens on 3000)
+  kubectl apply -f k8s/service.yaml
+  kubectl get endpoints catalog-api     (should show <pod-ip>:3000)
+  curl http://<CLUSTER-IP>   ;  lab check 3

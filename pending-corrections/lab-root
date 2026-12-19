@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Root-side lab engine. Not for candidates to read (spoilers).
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+LAB=/opt/lab
+STATE=/var/lib/lab
+mkdir -p $STATE
+action="$1"; n="$2"; user="$3"
+[ -z "$user" ] && user=candidate
+home=$(getent passwd "$user" | cut -d: -f6)
+. $LAB/private/common.sh
+
+case "$action" in
+  start)
+    . $LAB/scenarios/$n/meta
+    echo "Resetting the cluster and ~/app ..."
+    do_reset "$home"
+    echo "Setting up scenario $((10#$n))"
+    mkdir -p "$home/app"
+    cp -a $LAB/scenarios/$n/app/. "$home/app/"
+    { echo "# Scenario $((10#$n))"; echo; cat $LAB/scenarios/$n/brief.txt; } > "$home/app/README.md"
+    APP="$home/app"
+    if [ -x $LAB/private/$n/setup.sh ]; then
+      ( cd "$APP" && APP="$APP" bash $LAB/private/$n/setup.sh ) || { echo "Setup step failed - tell Casey."; }
+    fi
+    chown -R "$user:$user" "$home/app"
+    echo "$n $(date +%s)" > $STATE/current
+    echo
+    echo "=================================================================="
+    echo " Scenario $((10#$n))   [$LEVEL, target $MINUTES min]"
+    echo "=================================================================="
+    cat $LAB/scenarios/$n/brief.txt
+    echo
+    echo "Files are in ~/app.  Hints: lab hint $((10#$n)) 1   Check: lab check $((10#$n))"
+    ;;
+  check)
+    . $LAB/scenarios/$n/meta
+    echo "Checking scenario $((10#$n)): $TITLE"
+    FAILED=0
+    . $LAB/private/$n/check.sh
+    if [ -f $STATE/current ] && [ "$(cut -d' ' -f1 $STATE/current)" = "$n" ]; then
+      t0=$(cut -d' ' -f2 $STATE/current); el=$(( $(date +%s) - t0 ))
+      echo "  Elapsed: $((el/60)) min $((el%60)) s (target $MINUTES min)"
+    fi
+    if [ "$FAILED" = 0 ]; then echo "RESULT: PASS - scenario $((10#$n)) solved."; exit 0
+    else echo "RESULT: NOT YET - keep going (lab hint $((10#$n)) 1)."; exit 1; fi
+    ;;
+  status)
+    if [ -f $STATE/current ]; then
+      n=$(cut -d' ' -f1 $STATE/current); t0=$(cut -d' ' -f2 $STATE/current); . $LAB/scenarios/$n/meta
+      el=$(( $(date +%s) - t0 )); echo "Current: scenario $((10#$n)) - $TITLE (running $((el/60)) min, target $MINUTES min)"
+    else echo "No scenario running. Start one with: lab start 1"; fi ;;
+  reset)
+    do_reset "$home"; echo "Clean slate. Start a scenario with: lab start N" ;;
+esac

@@ -1,0 +1,1 @@
+127.0.0.1 inside a container means "only this container". Traffic from the Service arrives on the pod IP, not loopback. Look at how server.js picks HOST.

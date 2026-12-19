@@ -1,0 +1,1 @@
+Inside the cluster, a Service is reachable by its NAME (same namespace) or name.namespace.svc.cluster.local, on the Service's 'port' (not the container port). kubectl get svc  - what's the backend Service really called, and on which port?
