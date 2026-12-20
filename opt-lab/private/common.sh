@@ -35,14 +35,20 @@ lab_cleanup_host() { # home user
       pid=$(cat "$home/app/run.pid" 2>/dev/null || true)
       [ -n "$pid" ] && kill "$pid" >/dev/null 2>&1 || true
     fi
-    # npm/node started from ~/app often have argv without the app path.
-    # Kill anything still using that directory before reset deletes it.
-    local pid cwd
+    # npm/node/sleep started from ~/app often have argv without the app path.
+    # Kill those leftovers only. Do not kill the learner's shell or `lab` itself
+    # when the current directory is ~/app.
+    local pid cwd comm
     for pid in /proc/[0-9]*; do
       pid=${pid#/proc/}
       cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null || true)
       case "$cwd" in
-        "$home/app"|"$home/app"/*)
+        "$home/app"|"$home/app"/*) ;;
+        *) continue ;;
+      esac
+      comm=$(cat "/proc/$pid/comm" 2>/dev/null || true)
+      case "$comm" in
+        node|npm|sleep|lab-hog)
           kill "$pid" >/dev/null 2>&1 || true
           ;;
       esac
@@ -106,7 +112,16 @@ do_reset() {
   docker image prune -f >/dev/null 2>&1
   lab_cleanup_host "$home" "$user"
   restore_home_caches "$home" "$user"
-  rm -rf "$home/app"
+  # Keep the ~/app directory itself. Deleting it leaves a shell that was sitting
+  # there with a missing cwd, which prints getcwd/shell-init errors.
+  if [ -d "$home/app" ]; then
+    find "$home/app" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+  else
+    mkdir -p "$home/app"
+  fi
+  if [ -n "$user" ] && [ "$user" != root ]; then
+    chown "$user:$user" "$home/app"
+  fi
   # always give the user a working kubeconfig back
   if [ -n "$user" ] && [ "$user" != root ]; then
     install -d -m 700 -o "$user" -g "$user" "$home/.kube"

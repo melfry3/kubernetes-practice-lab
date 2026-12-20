@@ -22,6 +22,11 @@ do_start() {
   fi
   { echo "# Scenario $((10#$n))"; echo; cat $LAB/scenarios/$n/brief.txt; } > "$home/app/README.md"
   APP="$home/app"
+  # cp -a from the root-owned scenario tree also copies the app directory
+  # metadata, so ~/app is root-owned until this chown. Setup may run commands
+  # as the practice user, so give that user the directory first.
+  chown -R "$user:$user" "$home/app"
+  restore_home_caches "$home" "$user"
   # Run setup whenever the file exists. A copy from Windows often drops the
   # executable bit, and skipping setup leaves the scenario image unbuilt.
   if [ -f $LAB/private/$n/setup.sh ]; then

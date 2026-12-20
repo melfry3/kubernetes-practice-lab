@@ -85,7 +85,8 @@ Category: Linux
 Fault: lab-hog sleep process left running. Fix: pkill -f lab-hog
 
 ~~~
-pgrep -a lab-hog
+ps aux | grep lab-hog
+# or: pgrep -af lab-hog
 kill <pid>
 lab check 7
 ~~~
