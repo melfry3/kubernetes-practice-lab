@@ -168,7 +168,7 @@ lab status        # current scenario, time on it, and round-robin progress
 lab reset         # clean slate; round-robin progress is kept
 ~~~
 
-`lab start` always wipes everything first, so you can redo any scenario as often as you like. `lab next` draws scenarios in a random order and does not repeat one until every scenario in that round has come up once. When the round is finished, the next `lab next` starts a new shuffled round. `lab next linux`, `lab next docker`, and `lab next kubernetes` keep a separate round for that category. A manual `lab start N` does not consume or skip a round slot, and `lab reset` does not reshuffle or rewind the round.
+`lab start` always wipes everything first, so you can redo any scenario as often as you like. `lab next` draws scenarios in a random order and does not repeat one until every scenario in that round has come up once. When the round is finished, the next `lab next` starts a new shuffled round. `lab next linux`, `lab next docker`, and `lab next kubernetes` keep a separate round for that category. A manual `lab start N` does not consume or skip a round slot, and `lab reset` does not reshuffle or rewind the round. After `lab start`, `lab next`, or `lab reset`, the shell returns to `~`. Other `lab` commands leave the current directory unchanged.
 
 The catalog order is Linux and SSH first (1–11), then Docker (12–19), then Kubernetes (20–41), with the timed rehearsals at the end (42–43). If you already practiced the original 16 Kubernetes labs, they moved: old 1–14 are now 20–33, old 15 is now 42, and old 16 is now 43.
 

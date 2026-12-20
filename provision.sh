@@ -55,6 +55,22 @@ chmod 700 /opt/lab/private /opt/lab/solutions /opt/lab/private/lab-root
 # and this restores +x so the scripts match the repo.
 chmod 700 /opt/lab/private/*/setup.sh 2>/dev/null || true
 ln -sf /opt/lab/bin/lab /usr/local/bin/lab
+# /opt/lab/bin/lab cannot cd the candidate's shell. Load a function named lab
+# that calls the real command, then returns to ~ after start, next, and reset.
+chmod 755 /opt/lab/shell
+chmod 644 /opt/lab/shell/lab.sh
+cat > /etc/profile.d/lab-shell.sh <<'EOF'
+# Login shells: define the lab function for the practice user.
+if [ -n "${BASH_VERSION-}" ] && [ -r /opt/lab/shell/lab.sh ]; then
+  . /opt/lab/shell/lab.sh
+fi
+EOF
+chmod 644 /etc/profile.d/lab-shell.sh
+lab_fn_line='[ -r /opt/lab/shell/lab.sh ] && . /opt/lab/shell/lab.sh'
+for f in /home/candidate/.bashrc /home/candidate/.profile; do
+  grep -qxF "$lab_fn_line" "$f" || echo "$lab_fn_line" >> "$f"
+done
+chown candidate:candidate /home/candidate/.bashrc /home/candidate/.profile
 install -d -m 755 /var/lib/lab
 docker pull -q node:20-alpine >/dev/null
 cat > /etc/motd <<'EOF'
