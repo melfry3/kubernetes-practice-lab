@@ -1,0 +1,7 @@
+Copy the image from Docker into K3s's containerd:
+  docker save hello-api:1.0 | sudo k3s ctr images import -
+Then let Kubernetes retry right away (or wait for the back-off):
+  kubectl delete pod -l app=hello-api
+  kubectl get pods
+Test:  kubectl get svc hello-api   then   curl http://<CLUSTER-IP>
+Finally:  lab check 20

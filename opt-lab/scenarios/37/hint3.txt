@@ -1,0 +1,1 @@
+Mount the config volume at /config in the init container (or write the file the init expects), apply, lab check 37

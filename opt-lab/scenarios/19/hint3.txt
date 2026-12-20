@@ -1,0 +1,1 @@
+Add "express": "^4.21.2" under dependencies, docker build -t docker-npm:1.0 ., docker run -d -p 3000:3000 docker-npm:1.0, lab check 19

@@ -1,0 +1,1 @@
+Add volumes/volumeMounts for notes-data at /data, kubectl apply -f k8s/, lab check 35

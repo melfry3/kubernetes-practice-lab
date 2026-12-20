@@ -1,0 +1,1 @@
+kubectl get deploy scale-api -o yaml | grep replicas. A Deployment with replicas: 0 creates no pods.

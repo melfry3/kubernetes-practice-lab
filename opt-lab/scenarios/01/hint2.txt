@@ -1,4 +1,1 @@
-ErrImagePull / ImagePullBackOff means the cluster tried to download hello-api:1.0
-from Docker Hub and couldn't. But you just built it... with Docker.
-K3s doesn't use Docker. It runs containerd, which has its own separate image store.
-Check what K3s can see:   sudo k3s crictl images | grep hello
+sshd wants ~/.ssh to be 700 (drwx------) and authorized_keys to be 600 (-rw-------). chmod changes modes.

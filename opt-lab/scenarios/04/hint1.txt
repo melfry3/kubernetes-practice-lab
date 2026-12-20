@@ -1,1 +1,1 @@
-Endpoints exist, so the Service->pod wiring is OK. What does the app say it is listening on?  kubectl logs deploy/profile-api
+ls -l ~/app/bin/report.sh ~/app/data/out.txt shows owner and mode. Try running the script and read the error.

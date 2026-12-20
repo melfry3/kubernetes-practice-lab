@@ -2,9 +2,243 @@
 
 **Spoilers. Open only after you pass a scenario or give up on it.**
 
-Each answer lists the planted faults and one set of commands, tested end to end, that makes `lab check` pass. Other fixes are fine too, as long as `lab check` passes. Run the commands from `~/app`.
+Each answer lists the planted faults and one set of commands that makes `lab check` pass. Other fixes are fine too, as long as `lab check` passes. Run the commands from `~/app` unless a step says otherwise.
 
-## 1. First deploy: build, import, run
+Old Kubernetes numbers, if you already did those labs: 1→20, 2→21, 3→22, 4→23, 5→24, 6→25, 7→26, 8→27, 9→28, 10→29, 11→30, 12→31, 13→32, 14→33, 15→42, 16→43.
+
+## 1. SSH practice: key file permissions
+
+Category: Linux
+
+Fault: practice .ssh is 777 and authorized_keys is 666, so sshd would ignore the key.
+Fix: chmod 700 the directory and chmod 600 the key file.
+
+~~~
+chmod 700 ~/app/ssh-practice/.ssh
+chmod 600 ~/app/ssh-practice/.ssh/authorized_keys
+lab check 1
+~~~
+
+## 2. Find and edit a nested config file
+
+Category: Linux
+
+Fault: nested service.conf has MODE=broken. Fix: find the file and set MODE=ready.
+
+~~~
+find ~/app -name service.conf
+# edit MODE=ready in that file
+lab check 2
+~~~
+
+## 3. sudo: write a root-owned file
+
+Category: Linux
+
+Fault: status file is root-owned and says locked. Fix: echo unlocked | sudo tee /var/lib/lab-extra/status
+
+~~~
+echo unlocked | sudo tee /var/lib/lab-extra/status
+lab check 3
+~~~
+
+## 4. File permissions and ownership
+
+Category: Linux
+
+Fault: report.sh not executable; out.txt owned by root. Fix: chmod +x and sudo chown the data file, then run the script.
+
+~~~
+sudo chown $USER: ~/app/data/out.txt
+chmod +x ~/app/bin/report.sh
+~/app/bin/report.sh
+lab check 4
+~~~
+
+## 5. PATH: command not found
+
+Category: Linux
+
+Fault: /opt/lab-extra/bin is not on PATH. Fix: add it to PATH in ~/.profile or ~/.bashrc.
+
+~~~
+echo 'export PATH="/opt/lab-extra/bin:$PATH"' >> ~/.profile
+bash -lc lab-hello
+lab check 5
+~~~
+
+## 6. Install a missing package
+
+Category: Linux
+
+Fault: tree is not installed. Fix: sudo apt-get update && sudo apt-get install -y tree
+
+~~~
+sudo apt-get update && sudo apt-get install -y tree
+lab check 6
+~~~
+
+## 7. Find and stop a runaway process
+
+Category: Linux
+
+Fault: lab-hog sleep process left running. Fix: pkill -f lab-hog
+
+~~~
+pgrep -a lab-hog
+kill <pid>
+lab check 7
+~~~
+
+## 8. Port already in use
+
+Category: Linux
+
+Fault: dummy server holds port 8080. Fix: kill the blocker, npm install, node server.js, curl 8080.
+
+~~~
+ss -lntp | grep 8080
+kill <blocker-pid>
+cd ~/app && npm install --omit=dev && node server.js &
+lab check 8
+~~~
+
+## 9. Read the log and fix the config
+
+Category: Linux
+
+Fault: MODE=stagingg in etc/app.conf. Log shows unknown mode. Fix: MODE=production and rerun run.sh.
+
+~~~
+cat ~/app/logs/run.log
+# set MODE=production in ~/app/etc/app.conf
+~/app/run.sh
+lab check 9
+~~~
+
+## 10. Environment variables
+
+Category: Linux
+
+Fault: APP_MODE is unset so the app exits. Fix: npm install && APP_MODE=lab node server.js
+
+~~~
+cd ~/app && npm install --omit=dev
+APP_MODE=lab node server.js &
+lab check 10
+~~~
+
+## 11. systemd service will not start
+
+Category: Linux
+
+Fault: ExecStart points at note-server.js which does not exist. Fix: point it at server.js, daemon-reload, start the unit.
+
+~~~
+sudo sed -i "s|note-server.js|server.js|" /etc/systemd/system/lab-notes.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now lab-notes
+lab check 11
+~~~
+
+## 12. Read and fix a Dockerfile
+
+Category: Docker
+
+Fault: CMD index.js and no npm install. Fix Dockerfile, build docker-fix:1.0, run -p 3000:3000.
+
+~~~
+Fix the Dockerfile (npm install, CMD server.js), then:
+docker build -t docker-fix:1.0 .
+docker run -d -p 3000:3000 docker-fix:1.0
+lab check 12
+~~~
+
+## 13. Build the image
+
+Category: Docker
+
+Fault: image not built. Fix: docker build -t docker-build:1.0 .
+
+~~~
+docker build -t docker-build:1.0 .
+lab check 13
+~~~
+
+## 14. Run a container and publish the port
+
+Category: Docker
+
+Fault: container started without -p 3000:3000. Fix: rerun with the port mapping.
+
+~~~
+docker rm -f docker-run
+docker run -d --name docker-run -p 3000:3000 docker-run:1.0
+lab check 14
+~~~
+
+## 15. Tag an existing image
+
+Category: Docker
+
+Fault: image exists only as docker-tag:build. Fix: docker tag docker-tag:build docker-tag:1.0
+
+~~~
+docker tag docker-tag:build docker-tag:1.0
+lab check 15
+~~~
+
+## 16. Save an image to a tar file
+
+Category: Docker
+
+Fault: image not saved. Fix: docker save -o ~/app/docker-save-1.0.tar docker-save:1.0
+
+~~~
+docker save -o ~/app/docker-save-1.0.tar docker-save:1.0
+lab check 16
+~~~
+
+## 17. Rebuild after a code change
+
+Category: Docker
+
+Fault: running container still uses the old image that says version 1. Fix: rebuild, replace container, publish 3000.
+
+~~~
+docker build -t docker-rebuild:1.1 .
+docker rm -f docker-rebuild
+docker run -d --name docker-rebuild -p 3000:3000 docker-rebuild:1.1
+lab check 17
+~~~
+
+## 18. Container logs: missing environment
+
+Category: Docker
+
+Fault: container started without API_TOKEN, logs show FATAL. Fix: rerun with -e API_TOKEN=lab-token -p 3000:3000.
+
+~~~
+docker logs docker-logs
+docker rm -f docker-logs
+docker run -d --name docker-logs -e API_TOKEN=lab-token -p 3000:3000 docker-logs:1.0
+lab check 18
+~~~
+
+## 19. npm dependencies missing from package.json
+
+Category: Docker
+
+Fault: package.json has no express dependency. Fix: add express, rebuild docker-npm:1.0, run with -p 3000:3000.
+
+~~~
+Add express to package.json dependencies, then:
+docker build -t docker-npm:1.0 .
+docker run -d -p 3000:3000 docker-npm:1.0
+lab check 19
+~~~
+
+## 20. First deploy: build, import, run
 
 Fault: image built with Docker is not visible to K3s (containerd).
 Fix: docker build -t hello-api:1.0 . ; docker save hello-api:1.0 | sudo k3s ctr images import - ; kubectl apply -f k8s/ ; kubectl delete pod -l app=hello-api.
@@ -13,10 +247,10 @@ Fix: docker build -t hello-api:1.0 . ; docker save hello-api:1.0 | sudo k3s ctr 
 docker build -t hello-api:1.0 .
 docker save hello-api:1.0 | sudo k3s ctr images import -
 kubectl apply -f k8s/
-lab check 1
+lab check 20
 ~~~
 
-## 2. The :latest trap (ErrImagePull)
+## 21. The :latest trap (ErrImagePull)
 
 Fault: image orders-api:latest with no imagePullPolicy -> defaults to Always -> tries Docker Hub -> ErrImagePull, though the image is imported.
 Fix: imagePullPolicy: IfNotPresent (or Never), or retag to orders-api:1.0, import, update the manifest.
@@ -24,10 +258,10 @@ Fix: imagePullPolicy: IfNotPresent (or Never), or retag to orders-api:1.0, impor
 ~~~
 sed -i 's|image: orders-api:latest|image: orders-api:latest\n          imagePullPolicy: IfNotPresent|' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 2
+lab check 21
 ~~~
 
-## 3. The Service that goes nowhere
+## 22. The Service that goes nowhere
 
 Faults: Service selector app=catalog-api but pods are app=catalog; targetPort 8080 but app listens on 3000.
 Fix: selector app: catalog, targetPort: 3000, apply.
@@ -35,20 +269,20 @@ Fix: selector app: catalog, targetPort: 3000, apply.
 ~~~
 sed -i 's|app: catalog-api|app: catalog|; s|targetPort: 8080|targetPort: 3000|' k8s/service.yaml
 kubectl apply -f k8s/service.yaml
-lab check 3
+lab check 22
 ~~~
 
-## 4. Listening on the wrong address
+## 23. Listening on the wrong address
 
 Fault: app listens on 127.0.0.1 (HOST default). Fix: env HOST=0.0.0.0 or change code and rebuild as profile-api:1.1.
 
 ~~~
 perl -0pi -e 's/(          ports:)/          env:\n            - name: HOST\n              value: "0.0.0.0"\n$1/' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 4
+lab check 23
 ~~~
 
-## 5. CrashLoopBackOff: missing config
+## 24. CrashLoopBackOff: missing config
 
 Fault: app exits without GREETING; ConfigMap exists in k8s/ but was never applied or referenced. Fix: apply configmap.yaml, add envFrom configMapRef greeting-config.
 
@@ -56,10 +290,10 @@ Fault: app exits without GREETING; ConfigMap exists in k8s/ but was never applie
 kubectl apply -f k8s/configmap.yaml
 perl -0pi -e 's/(          ports:)/          envFrom:\n            - configMapRef:\n                name: greeting-config\n$1/' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 5
+lab check 24
 ~~~
 
-## 6. Dockerfile from the junk drawer
+## 25. Dockerfile from the junk drawer
 
 Faults: CMD index.js (file is server.js); no npm install; host node_modules (broken express stub) copied in, no .dockerignore. Fix Dockerfile + .dockerignore, rebuild, import, apply.
 
@@ -69,10 +303,10 @@ printf 'node_modules\n' > .dockerignore
 docker build -t inventory-api:1.0 .
 docker save inventory-api:1.0 | sudo k3s ctr images import -
 kubectl apply -f k8s/
-lab check 6
+lab check 25
 ~~~
 
-## 7. Health checks that lie
+## 26. Health checks that lie
 
 Faults: readiness on /ready (404), liveness on tcp 8080 (nothing listening). Fix: both to /health on 3000.
 
@@ -80,20 +314,20 @@ Faults: readiness on /ready (404), liveness on tcp 8080 (nothing listening). Fix
 sed -i 's|path: /ready|path: /health|' k8s/deployment.yaml
 perl -0pi -e 's/tcpSocket:\n(\s+)port: 8080/httpGet:\n$1path: \/health\n$1port: 3000/' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 7
+lab check 26
 ~~~
 
-## 8. OOMKilled
+## 27. OOMKilled
 
 Fault: memory limit 64Mi, app allocates ~96 MB at startup -> OOMKilled (137). Fix: limit 256Mi.
 
 ~~~
 sed -i 's|memory: "64Mi"|memory: "256Mi"|; s|memory: "32Mi"|memory: "128Mi"|' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 8
+lab check 27
 ~~~
 
-## 9. Wrong namespace
+## 28. Wrong namespace
 
 Faults: namespace billing doesn't exist; Service in default can't select pods in billing. Fix: create ns, move Service to billing.
 
@@ -102,10 +336,10 @@ kubectl create namespace billing
 sed -i 's|namespace: default|namespace: billing|' k8s/service.yaml
 kubectl apply -f k8s/
 kubectl delete svc billing-api -n default
-lab check 9
+lab check 28
 ~~~
 
-## 10. Non-root user, permission denied
+## 29. Non-root user, permission denied
 
 Fault: USER node can't write /app/data (root-owned). Fix: mkdir+chown in Dockerfile before USER, rebuild 1.1, import, update image.
 
@@ -115,30 +349,30 @@ docker build -t audit-api:1.1 .
 docker save audit-api:1.1 | sudo k3s ctr images import -
 sed -i 's|audit-api:1.0|audit-api:1.1|' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 10
+lab check 29
 ~~~
 
-## 11. Secret key typo
+## 30. Secret key typo
 
 Fault: secretKeyRef key api-key vs secret key api_key -> CreateContainerConfigError. Fix key name.
 
 ~~~
 sed -i 's|key: api-key|key: api_key|' k8s/deployment.yaml
 kubectl apply -f k8s/deployment.yaml
-lab check 11
+lab check 30
 ~~~
 
-## 12. Two services can't talk (DNS)
+## 31. Two services can't talk (DNS)
 
 Fault: BACKEND_URL http://inventory-backend:8080 but Service is 'backend' on port 80. Fix: http://backend/items.
 
 ~~~
 sed -i 's|http://inventory-backend:8080/items|http://backend/items|' k8s/frontend.yaml
 kubectl apply -f k8s/frontend.yaml
-lab check 12
+lab check 31
 ~~~
 
-## 13. kubectl can't reach the cluster
+## 32. kubectl can't reach the cluster
 
 Faults: ~/.kube/config missing (k3s.yaml root-only); manifest tag 1.0 but imported tag v1. Fix: copy kubeconfig, fix tag.
 
@@ -149,10 +383,10 @@ sudo chown $USER: ~/.kube/config
 chmod 600 ~/.kube/config
 sed -i 's|status-api:1.0|status-api:v1|' k8s/deployment.yaml
 kubectl apply -f k8s/
-lab check 13
+lab check 32
 ~~~
 
-## 14. Malformed URL in the config
+## 33. Malformed URL in the config
 
 Faults: ConfigMap UPSTREAM_URL is "http//inventory-svc:8080/items": missing the colon after http (new URL() throws TypeError: Invalid URL, code ERR_INVALID_URL, so the pod CrashLoops), and the host/port are wrong too (the Service is "inventory" on port 80).
 Fix: set UPSTREAM_URL to http://inventory/items, apply, then kubectl rollout restart deploy/pricing-api (env from a ConfigMap is read only at pod start).
@@ -161,10 +395,92 @@ Fix: set UPSTREAM_URL to http://inventory/items, apply, then kubectl rollout res
 sed -i 's|http//inventory-svc:8080/items|http://inventory/items|' k8s/configmap.yaml
 kubectl apply -f k8s/configmap.yaml
 kubectl rollout restart deploy/pricing-api
-lab check 14
+lab check 33
 ~~~
 
-## 15. Combined A: ship notes-api (timed)
+## 34. Ingress host does not match
+
+Category: Kubernetes
+
+Fault: Ingress host is shop.wrong.local. Fix: host shop.k8s-lab.local and apply.
+
+~~~
+sed -i "s/shop.wrong.local/shop.k8s-lab.local/" k8s/ingress.yaml
+kubectl apply -f k8s/ingress.yaml
+lab check 34
+~~~
+
+## 35. Persistent volume not mounted
+
+Category: Kubernetes
+
+Fault: PVC exists and is seeded, but the Deployment does not mount it at /data. Fix: add volume + volumeMount.
+
+~~~
+Mount PVC notes-data at /data in the Deployment, apply, lab check 35
+~~~
+
+## 36. Job never completes
+
+Category: Kubernetes
+
+Fault: Job command runs migrate.js but the image has seed.js. Fix: command node seed.js and recreate the Job.
+
+~~~
+Change the Job command to node seed.js, delete and recreate the Job, lab check 36
+~~~
+
+## 37. Init container never finishes
+
+Category: Kubernetes
+
+Fault: init container mounts the ConfigMap at /cfg but tests /config/ready. Fix: mountPath /config.
+
+~~~
+Change the init container mountPath from /cfg to /config, apply, lab check 37
+~~~
+
+## 38. ConfigMap file mounted at the wrong path
+
+Category: Kubernetes
+
+Fault: ConfigMap mounted at /etc/config but the app reads /etc/settings/app.json. Fix: mountPath /etc/settings.
+
+~~~
+Change mountPath from /etc/config to /etc/settings, apply, lab check 38
+~~~
+
+## 39. Pending: CPU request too large
+
+Category: Kubernetes
+
+Fault: requests.cpu 32 is more than the node has, so the pod stays Pending. Fix: lower the CPU request.
+
+~~~
+Lower requests.cpu from 32 to 50m, apply, lab check 39
+~~~
+
+## 40. Deployment scaled to zero
+
+Category: Kubernetes
+
+Fault: replicas: 0 so no pods exist. Fix: scale to 1 and apply.
+
+~~~
+Set replicas: 1, apply, lab check 40
+~~~
+
+## 41. Startup probe never succeeds
+
+Category: Kubernetes
+
+Fault: startupProbe path /started returns 404. Fix: path /health on port 3000.
+
+~~~
+Point startupProbe at /health on port 3000, apply, lab check 41
+~~~
+
+## 42. Combined A: ship notes-api (timed)
 
 Faults: no npm install in Dockerfile; imagePullPolicy Always; Service targetPort 8080; plus image import needed.
 
@@ -175,10 +491,10 @@ docker save notes-api:1.0 | sudo k3s ctr images import -
 sed -i 's|imagePullPolicy: Always|imagePullPolicy: IfNotPresent|' k8s/deployment.yaml
 sed -i 's|targetPort: 8080|targetPort: 3000|' k8s/service.yaml
 kubectl apply -f k8s/
-lab check 15
+lab check 42
 ~~~
 
-## 16. Combined B: exam rehearsal, tasks-api (60 min)
+## 43. Combined B: exam rehearsal, tasks-api (60 min)
 
 Faults: import needed; configMapRef tasks-config vs tasks-configmap; Dockerfile copies to /src while WORKDIR /app; env PORT=8080 vs probe/service 3000.
 
@@ -189,6 +505,6 @@ docker save tasks-api:1.0 | sudo k3s ctr images import -
 sed -i 's|name: tasks-config$|name: tasks-configmap|' k8s/deployment.yaml
 perl -0pi -e 's/          env:\n            - name: PORT\n              value: "8080"\n//' k8s/deployment.yaml
 kubectl apply -f k8s/
-lab check 16
+lab check 43
 ~~~
 

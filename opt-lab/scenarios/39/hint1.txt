@@ -1,0 +1,1 @@
+kubectl get pods. Pending means the scheduler has not placed the pod. kubectl describe pod and read Events.

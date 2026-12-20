@@ -1,0 +1,1 @@
+kubectl get jobs,pods. kubectl logs job/seed-job. kubectl describe job seed-job.

@@ -1,0 +1,1 @@
+docker rm -f docker-logs; docker run -d --name docker-logs -e API_TOKEN=lab-token -p 3000:3000 docker-logs:1.0 && lab check 18

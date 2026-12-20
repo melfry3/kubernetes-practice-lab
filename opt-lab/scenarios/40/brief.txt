@@ -1,0 +1,3 @@
+scale-api was applied, but no pods are running and the Service has no endpoints.
+Done when: at least one scale-api pod is Ready with 0 restarts and curl through
+the Service returns "ok":true.

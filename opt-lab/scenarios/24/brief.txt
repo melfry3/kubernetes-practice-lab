@@ -1,0 +1,4 @@
+greeting-api keeps restarting. Get it stable, using the configuration the team
+already wrote (do not hard-code values in the image).
+Done when: the pod is Ready with 0 restarts and curl through the greeting-api
+Service returns the greeting from the ConfigMap.

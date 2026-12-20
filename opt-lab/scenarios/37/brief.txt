@@ -1,0 +1,4 @@
+ledger-api has an init container that must see /config/ready before the app
+starts. The pod stays in Init.
+Done when: the ledger-api pod is Ready with 0 restarts and curl through the
+Service returns "ok":true.

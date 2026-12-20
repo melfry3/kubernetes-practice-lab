@@ -1,0 +1,3 @@
+cpu-api stays Pending. The cluster is healthy. Look at the pod Events and the
+resource requests.
+Done when: the pod is Ready with 0 restarts and curl through the Service returns "ok":true.

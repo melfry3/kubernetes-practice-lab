@@ -1,0 +1,3 @@
+Set host: shop.k8s-lab.local in k8s/ingress.yaml, kubectl apply -f k8s/. Test with:
+  curl -H "Host: shop.k8s-lab.local" http://$(kubectl -n kube-system get svc traefik -o jsonpath='{.spec.clusterIP}')/
+then lab check 34

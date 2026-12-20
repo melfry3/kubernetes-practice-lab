@@ -1,1 +1,1 @@
-Raise the limit: limits.memory "256Mi" (and requests a bit higher, e.g. "128Mi"). kubectl apply -f k8s/deployment.yaml.
+ss -lntp | grep 8080 ; kill the blocker PID ; cd ~/app && npm install --omit=dev && node server.js &  then curl and lab check 8

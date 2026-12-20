@@ -1,3 +1,2 @@
-check_deploy default backend
-check_deploy default frontend
-check_http default frontend / '"items"'
+check_image docker-fix:1.0
+check_http_local http://127.0.0.1:3000 '"ok":true'

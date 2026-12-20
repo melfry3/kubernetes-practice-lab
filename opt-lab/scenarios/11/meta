@@ -1,3 +1,4 @@
-TITLE="Secret key typo"
+CATEGORY="Linux"
+TITLE="systemd service will not start"
 LEVEL="Practice"
-MINUTES="10"
+MINUTES="20"

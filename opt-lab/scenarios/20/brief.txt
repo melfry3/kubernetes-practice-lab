@@ -1,0 +1,6 @@
+~/app holds a small Node.js API (server.js), its Dockerfile, and Kubernetes
+manifests in ~/app/k8s. Nothing has been built or deployed yet.
+
+Goal: build the image, deploy it to this K3s cluster, and get it serving.
+Done when: the hello-api Deployment's pod is Running and Ready with 0 restarts,
+and curl through the hello-api Service returns JSON containing "ok":true.

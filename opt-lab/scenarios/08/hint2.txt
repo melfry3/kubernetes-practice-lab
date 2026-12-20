@@ -1,1 +1,1 @@
-OOMKilled = the container went over its memory limit and the kernel killed it (exit code 137). Compare resources.limits.memory with what the app does at startup (server.js).
+Find the blocker PID from ss, then kill it. Start the real app with node server.js, in the background if you need the shell back.

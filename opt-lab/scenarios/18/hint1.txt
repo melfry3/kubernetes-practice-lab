@@ -1,0 +1,1 @@
+docker ps -a and docker logs docker-logs. The log names the missing variable.

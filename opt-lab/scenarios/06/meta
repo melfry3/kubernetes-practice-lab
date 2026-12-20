@@ -1,3 +1,4 @@
-TITLE="Dockerfile from the junk drawer"
+CATEGORY="Linux"
+TITLE="Install a missing package"
 LEVEL="Practice"
-MINUTES="20"
+MINUTES="10"

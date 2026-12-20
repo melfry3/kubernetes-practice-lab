@@ -1,0 +1,1 @@
+kubectl logs deploy/settings-api and kubectl exec deploy/settings-api -- ls /etc. Where is the file actually mounted?

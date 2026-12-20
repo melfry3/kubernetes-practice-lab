@@ -1,0 +1,1 @@
+The Job container command must match a file that exists in the image. The image is seed-job:1.0.

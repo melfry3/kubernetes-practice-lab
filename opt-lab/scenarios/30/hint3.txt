@@ -1,0 +1,1 @@
+The Secret's key is api_key (underscore); the Deployment asks for api-key (hyphen). Change key: api_key in k8s/deployment.yaml and apply.

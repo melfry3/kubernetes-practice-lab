@@ -1,0 +1,1 @@
+kubectl get pods shows a STATUS that isn't CrashLoopBackOff. kubectl describe pod -l app=payments-api and read the last Events.

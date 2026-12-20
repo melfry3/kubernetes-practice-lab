@@ -1,1 +1,1 @@
-CreateContainerConfigError = Kubernetes couldn't build the container's config (a missing Secret/ConfigMap or KEY). Compare: kubectl get secret payments-secrets -o yaml (look under data:) vs the secretKeyRef in the deployment.
+Unit files live in /etc/systemd/system/. After editing: sudo systemctl daemon-reload && sudo systemctl restart lab-notes

@@ -1,8 +1,4 @@
-EXAM REHEARSAL: 60 minutes, no hints until you've been stuck 10+ minutes.
-Share nothing, but talk out loud as if Ryan is watching. Google is fine; AI is not.
-
-~/app has tasks-api (Node/Express): code, Dockerfile, manifests. Nothing is built
-or deployed. Build the image, deploy to K3s, and get it serving through its Service.
-Multiple things are broken.
-Done when: the tasks-api pod is Ready with 0 restarts and curl through the tasks-api
-Service returns "ok":true with the team name from the ConfigMap.
+The image docker-save:1.0 is already built. Save it to ~/app/docker-save-1.0.tar
+so it can be copied to another host. This is the same idea as exporting an image
+before importing it into K3s.
+Done when: that tar file exists and docker load -i can read it as docker-save:1.0.

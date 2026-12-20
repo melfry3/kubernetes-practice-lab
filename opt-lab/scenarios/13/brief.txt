@@ -1,4 +1,4 @@
-You've just been handed this host. The status-api image was already built and
-imported into K3s by a teammate. Deploy ~/app/k8s and get it serving.
-Done when: kubectl works for YOUR user (no sudo), the status-api pod is Ready with
-0 restarts, and curl through the status-api Service returns "ok":true.
+The Dockerfile in ~/app is already correct. Nothing has been built yet.
+Build the image and tag it docker-build:1.0. You do not need to run it for this
+scenario, but the image must be a successful build of this app.
+Done when: docker image docker-build:1.0 exists and was built from this Dockerfile.

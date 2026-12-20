@@ -1,0 +1,7 @@
+A teammate built orders-api, imported the image into K3s, and applied the
+manifests in ~/app/k8s. They swear the image is in the cluster, but the pod
+will not start.
+
+Goal: get orders-api running WITHOUT pushing to any registry.
+Done when: the orders-api pod is Ready with 0 restarts and curl through the
+orders-api Service returns "ok":true.

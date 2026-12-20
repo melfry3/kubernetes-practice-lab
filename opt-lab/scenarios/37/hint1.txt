@@ -1,0 +1,1 @@
+kubectl get pods. STATUS Init: means the init container is still running or failing. kubectl describe pod and kubectl logs -c prepare.

@@ -1,3 +1,2 @@
-check_deploy default inventory
-check_deploy default pricing-api
-check_http default pricing-api / '"priced"'
+check_image docker-run:1.0
+check_http_local http://127.0.0.1:3000 '"ok":true'

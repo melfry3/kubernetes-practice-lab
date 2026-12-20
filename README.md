@@ -4,7 +4,7 @@ Hands-on Kubernetes scenarios on a single-node K3s VM. Each scenario starts brok
 
 ## Contents
 
-- `opt-lab/` is the lab engine, the 16 scenarios, hints, and solutions.
+- `opt-lab/` is the lab engine, the 43 scenarios, hints, and solutions. Scenarios 1–11 are Linux, 12–19 are Docker, 20–41 are Kubernetes, and 42–43 are the timed Kubernetes rehearsals.
 - `provision.sh` installs the lab on the VM.
 - `setup/user-data` and `setup/meta-data` are the Ubuntu autoinstall files. Fill in the two placeholders before building the seed ISO.
 - `setup/create-vm.ps1` creates the Hyper-V VM, the internal switch, and the NAT network.
@@ -102,7 +102,7 @@ docker images
 sudo k3s crictl images
 ```
 
-Scenarios 2 through 5 and 7 through 14 prepare their image during `lab start`. The image name in the Deployment should appear in `sudo k3s crictl images`. If it is missing, the pod goes to `ErrImagePull` for a reason the scenario did not plant. Build and import it from `~/app`:
+Kubernetes scenarios 21 through 24, 26 through 33, and 34 through 41 prepare their image during `lab start`. The image name in the Deployment should appear in `sudo k3s crictl images`. If it is missing, the pod goes to `ErrImagePull` for a reason the scenario did not plant. Build and import it from `~/app`:
 
 ```bash
 docker build -t IMAGE:TAG .
@@ -110,7 +110,7 @@ docker save IMAGE:TAG | sudo k3s ctr images import -
 sudo k3s crictl images | grep IMAGE
 ```
 
-Scenarios 1, 6, 15, and 16 leave the image build to you, so a missing image there is expected.
+Kubernetes scenarios 20, 25, 42, and 43 leave the image build to you, so a missing image there is expected. Linux and Docker scenarios do not use the cluster.
 
 10. Connect as the practice user and confirm the lab answers.
 
@@ -123,14 +123,18 @@ lab list
 lab start 1
 ```
 
-`lab start 1` should print `Setting up scenario 1` with no scenario title.
+`lab start 1` should print `Setting up scenario 1` with no scenario title. `lab list` shows 43 scenarios, with a category of Linux, Docker, or Kubernetes.
 
 ## Commands
 
 ```bash
 lab list
 lab start N
+lab next
+lab next linux
 lab hint N 1
 lab check N
 lab reset
 ```
+
+`lab next` starts the next scenario in a random round-robin. It prints the scenario number and how far through the round you are. A scenario does not repeat until every scenario in that round has come up once; then a new shuffled round begins. `lab next linux`, `lab next docker`, and `lab next kubernetes` limit the round to one category. The default is all scenarios. Round progress is stored in `/var/lib/lab` and survives logout. `lab reset` and `lab start N` do not change the round: reset only cleans the machine, and a manual start does not consume or skip a round slot.

@@ -1,4 +1,9 @@
 set -u
-. /opt/lab/private/common.sh
-build_import "$APP" report-api:1.0
-kubectl apply -f "$APP/k8s/" >/dev/null
+mkdir -p /var/lib/lab-extra
+# Occupy 8080 as the practice user so they can stop it.
+if [ -n "${USER:-}" ] && [ "$USER" != root ]; then
+  sudo -u "$USER" node "$APP/blocker.js" >/var/lib/lab-extra/blocker.log 2>&1 &
+else
+  node "$APP/blocker.js" >/var/lib/lab-extra/blocker.log 2>&1 &
+fi
+echo $! > /var/lib/lab-extra/blocker.pid

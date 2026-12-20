@@ -1,0 +1,4 @@
+The team "deployed" billing-api with the manifests in ~/app/k8s, but no billing
+pod is running anywhere. billing-api belongs in the 'billing' namespace.
+Done when: the billing-api Deployment AND Service both live in namespace billing,
+the pod is Ready, and curl through the billing/billing-api Service returns "ok":true.

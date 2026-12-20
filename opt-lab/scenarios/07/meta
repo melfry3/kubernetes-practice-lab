@@ -1,3 +1,4 @@
-TITLE="Health checks that lie"
+CATEGORY="Linux"
+TITLE="Find and stop a runaway process"
 LEVEL="Practice"
-MINUTES="15"
+MINUTES="10"

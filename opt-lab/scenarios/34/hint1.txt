@@ -1,0 +1,1 @@
+kubectl get ingress,svc,pods. curl the Service ClusterIP first, then try the host name.

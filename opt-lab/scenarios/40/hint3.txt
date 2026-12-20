@@ -1,0 +1,1 @@
+Set replicas: 1 in k8s/deployment.yaml and apply, or kubectl scale deploy/scale-api --replicas=1. Then lab check 40

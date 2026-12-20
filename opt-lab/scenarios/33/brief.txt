@@ -1,0 +1,5 @@
+pricing-api calls the inventory service to price items. It was deployed with the
+config the team wrote (~/app/k8s/configmap.yaml), and the pod keeps restarting.
+Fix the configuration (not the code) so pricing-api starts and can reach inventory.
+Done when: the pricing-api pod is Ready with 0 restarts and curl through the
+pricing-api Service returns "ok":true with a list of priced items.

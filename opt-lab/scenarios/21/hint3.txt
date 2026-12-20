@@ -1,0 +1,8 @@
+Either fix works:
+ a) Add  imagePullPolicy: IfNotPresent  under image: in k8s/deployment.yaml
+    (same indent as image:), then  kubectl apply -f k8s/deployment.yaml
+ b) Better habit: give it a real version tag:
+    docker tag orders-api:latest orders-api:1.0
+    docker save orders-api:1.0 | sudo k3s ctr images import -
+    and set image: orders-api:1.0 in the manifest, then apply.
+Then: kubectl get pods ; lab check 21

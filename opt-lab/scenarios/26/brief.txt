@@ -1,0 +1,3 @@
+metrics-api starts, logs say it's listening, but the pod never becomes Ready and
+keeps getting restarted. Fix the deployment.
+Done when: Ready with 0 restarts and curl through the metrics-api Service returns "ok":true.

@@ -1,4 +1,2 @@
 set -u
-. /opt/lab/private/common.sh
-build_import "$APP" audit-api:1.0
-kubectl apply -f "$APP/k8s/" >/dev/null
+# candidate must export APP_MODE and start the app

@@ -1,4 +1,7 @@
 set -u
-. /opt/lab/private/common.sh
-build_import "$APP" greeting-api:1.0
-kubectl apply -f "$APP/k8s/deployment.yaml" -f "$APP/k8s/service.yaml" >/dev/null
+mkdir -p /opt/lab-extra/bin
+cat > /opt/lab-extra/bin/lab-hello <<'EOF'
+#!/bin/bash
+echo hello-from-path
+EOF
+chmod 755 /opt/lab-extra/bin/lab-hello

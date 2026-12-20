@@ -1,1 +1,1 @@
-Work the loop and fix one error at a time: build -> import -> apply -> get pods -> describe -> logs. The status changes as you fix each layer.
+docker images | grep docker-save. docker save writes an image to a tar stream.

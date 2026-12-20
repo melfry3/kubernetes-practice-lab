@@ -1,0 +1,4 @@
+notes-api stores its message on a volume at /data. A PersistentVolumeClaim is in
+~/app/k8s, but the Deployment never mounts it, so the app cannot read /data/message.txt.
+Done when: the pod is Ready with 0 restarts, the PVC is Bound, /data is mounted
+from that claim, and curl through the Service returns "ok":true.

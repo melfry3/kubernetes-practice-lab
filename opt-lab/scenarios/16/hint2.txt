@@ -1,1 +1,1 @@
-Four layers: (a) the cluster must see the image; (b) a referenced config object must exist under the right name; (c) node must find server.js where CMD runs; (d) the port the app listens on must match the probe/Service.
+docker save docker-save:1.0 > ~/app/docker-save-1.0.tar    or    docker save -o FILE IMAGE

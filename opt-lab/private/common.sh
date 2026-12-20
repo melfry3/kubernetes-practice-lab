@@ -2,14 +2,59 @@
 pass() { echo "  [PASS] $*"; }
 fail() { echo "  [FAIL] $*"; FAILED=1; }
 
+lab_cleanup_host() { # home user
+  local home="$1" u="$2"
+  # leftover processes started by Linux scenarios
+  pkill -f '/var/lib/lab-extra/' >/dev/null 2>&1 || true
+  pkill -f 'lab-hog' >/dev/null 2>&1 || true
+  pkill -f 'lab-port-blocker' >/dev/null 2>&1 || true
+  if [ -n "$home" ]; then
+    pkill -f "$home/app/" >/dev/null 2>&1 || true
+  fi
+  # node servers left listening by Linux/Docker host scenarios
+  for port in 3000 8080; do
+    fuser -k ${port}/tcp >/dev/null 2>&1 || true
+  done
+  if [ -d /var/lib/lab-extra ]; then
+    for pf in /var/lib/lab-extra/*.pid; do
+      [ -f "$pf" ] || continue
+      pid=$(cat "$pf" 2>/dev/null || true)
+      [ -n "$pid" ] && kill "$pid" >/dev/null 2>&1 || true
+    done
+  fi
+  # systemd unit planted by the services scenario
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl stop lab-notes.service >/dev/null 2>&1 || true
+    systemctl disable lab-notes.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/lab-notes.service
+    systemctl daemon-reload >/dev/null 2>&1 || true
+  fi
+  rm -rf /var/lib/lab-extra /opt/lab-extra
+  # package the install-packages scenario asks for
+  if [ -f $STATE/installed-tree ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq tree >/dev/null 2>&1 || true
+    rm -f $STATE/installed-tree
+  fi
+  # PATH edits the candidate may have added for the PATH scenario
+  if [ -n "$home" ] && [ -d "$home" ]; then
+    for f in "$home/.bashrc" "$home/.profile" "$home/.bash_profile"; do
+      [ -f "$f" ] || continue
+      sed -i '/# BEGIN lab-scenario-path/,/# END lab-scenario-path/d' "$f" 2>/dev/null || true
+      sed -i '\|lab-extra/bin|d' "$f" 2>/dev/null || true
+    done
+    rm -rf "$home/lab-tools"
+  fi
+}
+
 do_reset() {
   local home="$1"
   rm -f $STATE/current
   for ns in $(kubectl get ns -o jsonpath='{.items[*].metadata.name}' 2>/dev/null); do
     case "$ns" in default|kube-system|kube-public|kube-node-lease) ;; *) kubectl delete ns "$ns" --wait=false >/dev/null 2>&1 ;; esac
   done
-  kubectl -n default delete deploy,rs,sts,ds,job,cronjob,svc,cm,secret,ingress,pvc --all --ignore-not-found --wait=false >/dev/null 2>&1
+  kubectl -n default delete deploy,rs,sts,ds,job,cronjob,svc,cm,secret,ingress,pvc,networkpolicy,role,rolebinding,sa,hpa --all --ignore-not-found --wait=false >/dev/null 2>&1
   kubectl -n default delete pod --all --grace-period=0 --force --ignore-not-found >/dev/null 2>&1
+  kubectl delete pv --all --ignore-not-found --wait=false >/dev/null 2>&1
   # wait for non-system namespaces to go away (max ~90 s)
   for i in $(seq 1 45); do
     left=$(kubectl get ns --no-headers 2>/dev/null | awk '{print $1}' | grep -vE '^(default|kube-system|kube-public|kube-node-lease)$' | wc -l)
@@ -22,6 +67,7 @@ do_reset() {
   docker ps -aq | xargs -r docker rm -f >/dev/null 2>&1
   docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -vE '^node:20-alpine$|<none>' | xargs -r docker rmi -f >/dev/null 2>&1
   docker image prune -f >/dev/null 2>&1
+  lab_cleanup_host "$home" "$user"
   rm -rf "$home/app"
   # always give the user a working kubeconfig back
   if [ -n "$user" ] && [ "$user" != root ]; then
@@ -73,4 +119,80 @@ check_http() { # ns svc path expect
   body=$(curl -s -m 5 "http://$ip:$port$p")
   if echo "$body" | grep -q -- "$want"; then pass "curl http://$ip:$port$p (Service $ns/$s) returned: $(echo "$body" | head -c 160)"
   else fail "curl http://$ip:$port$p (Service $ns/$s) did not return the expected response. Got: '$(echo "$body" | head -c 160)'"; fi
+}
+
+check_http_local() { # url expect
+  local url=$1 want=$2 body
+  body=$(curl -s -m 5 "$url" || true)
+  if echo "$body" | grep -q -- "$want"; then pass "curl $url returned: $(echo "$body" | head -c 160)"
+  else fail "curl $url did not return the expected response. Got: '$(echo "$body" | head -c 160)'"; fi
+}
+
+check_image() { # name:tag
+  if docker image inspect "$1" >/dev/null 2>&1; then pass "Docker image $1 exists"
+  else fail "Docker image $1 not found (docker images)"; fi
+}
+
+# Round-robin helpers. State lives in $STATE/round-<category>
+round_file() { echo "$STATE/round-$1"; }
+
+scenario_pool() { # category -> padded ids, one per line
+  local want="$1" d n cat
+  for d in "$LAB"/scenarios/*/; do
+    n=$(basename "$d")
+    CATEGORY="Kubernetes"
+    # shellcheck disable=SC1090
+    . "$d/meta"
+    cat=$(echo "${CATEGORY:-Kubernetes}" | tr 'A-Z' 'a-z')
+    if [ "$want" = all ] || [ "$cat" = "$want" ]; then
+      echo "$n"
+    fi
+  done
+}
+
+round_load_or_new() { # category
+  local cat="$1" f pool
+  f=$(round_file "$cat")
+  pool=$(scenario_pool "$cat")
+  if [ -z "$pool" ]; then
+    echo "No scenarios in category $cat" >&2
+    return 1
+  fi
+  if [ ! -f "$f" ]; then
+    round_new "$cat"
+    return
+  fi
+  # drop ids that no longer exist; keep remaining order
+  ROUND=$(awk -F= '/^ROUND=/{print $2}' "$f")
+  LEFT=$(awk -F= '/^LEFT=/{print $2}' "$f")
+  DONE=$(awk -F= '/^DONE=/{print $2}' "$f")
+  local kept="" id
+  for id in $LEFT; do
+    echo "$pool" | grep -qx "$id" && kept="$kept $id"
+  done
+  LEFT=$(echo "$kept" | xargs)
+  if [ -z "$LEFT" ]; then
+    round_new "$cat"
+  else
+    round_save "$cat"
+  fi
+}
+
+round_new() { # category
+  local cat="$1"
+  ROUND=$(( ${ROUND:-0} + 1 ))
+  LEFT=$(scenario_pool "$cat" | shuf | xargs)
+  DONE=""
+  round_save "$cat"
+}
+
+round_save() { # category
+  local f
+  f=$(round_file "$1")
+  umask 022
+  cat > "$f" <<EOF
+ROUND=${ROUND:-1}
+LEFT=${LEFT}
+DONE=${DONE}
+EOF
 }

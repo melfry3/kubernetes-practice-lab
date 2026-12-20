@@ -1,0 +1,4 @@
+settings-api reads /etc/settings/app.json from a ConfigMap volume. The pod is
+Running, but curl through the Service fails.
+Done when: the pod is Ready with 0 restarts and curl through the Service returns
+"ok":true with the message from the ConfigMap.

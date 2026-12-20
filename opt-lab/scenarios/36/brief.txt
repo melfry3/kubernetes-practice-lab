@@ -1,0 +1,3 @@
+~/app/k8s/job.yaml runs a one-shot Job named seed-job. The Job never succeeds.
+Fix it so the Job completes.
+Done when: Job seed-job has succeeded at least once.

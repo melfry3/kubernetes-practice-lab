@@ -1,4 +1,4 @@
-greeting-api keeps restarting. Get it stable, using the configuration the team
-already wrote (do not hard-code values in the image).
-Done when: the pod is Ready with 0 restarts and curl through the greeting-api
-Service returns the greeting from the ConfigMap.
+The helper lab-hello is installed at /opt/lab-extra/bin/lab-hello, but typing
+lab-hello says command not found. Make the command work in a new login shell
+without typing the full path. Do not copy the binary into /usr/bin.
+Done when: bash -lc 'lab-hello' prints hello-from-path.

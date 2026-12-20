@@ -1,1 +1,1 @@
-No error in the logs means something outside the app killed it. kubectl describe pod -l app=report-api and look at "Last State" and "Reason".
+curl 127.0.0.1:8080 and ss -lntp | grep 8080 show who owns the port. Read ~/app/server.js for the port.

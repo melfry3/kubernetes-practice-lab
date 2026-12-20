@@ -1,0 +1,5 @@
+kubectl apply -f k8s/configmap.yaml, then add under the container in k8s/deployment.yaml:
+          envFrom:
+            - configMapRef:
+                name: greeting-config
+kubectl apply -f k8s/deployment.yaml ; kubectl get pods

@@ -1,0 +1,1 @@
+curl localhost:3000 and cat server.js. The source and the running container disagree.

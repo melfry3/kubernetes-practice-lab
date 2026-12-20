@@ -1,1 +1,1 @@
-Read the frontend's error and logs: kubectl logs deploy/frontend. What URL is it calling?
+Read the Dockerfile line by line. Compare CMD with the real filename. Try docker build and read the error.

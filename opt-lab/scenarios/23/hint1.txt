@@ -1,0 +1,1 @@
+Endpoints exist, so the Service->pod wiring is OK. What does the app say it is listening on?  kubectl logs deploy/profile-api

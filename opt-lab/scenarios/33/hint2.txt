@@ -1,0 +1,5 @@
+"TypeError: Invalid URL" (code: ERR_INVALID_URL) means the value handed to new URL() isn't a valid URL.
+Where does UPSTREAM_URL come from? Look at envFrom in k8s/pricing.yaml, then:
+  kubectl get configmap pricing-config -o yaml
+Compare the value with a real URL (scheme://host:port/path). Also check what the inventory
+Service is really called and which port it listens on: kubectl get svc

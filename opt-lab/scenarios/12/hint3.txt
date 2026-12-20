@@ -1,1 +1,1 @@
-Set BACKEND_URL in k8s/frontend.yaml to  http://backend/items  (Service 'backend', port 80). kubectl apply -f k8s/frontend.yaml. Test DNS from inside: kubectl exec deploy/frontend -- wget -qO- http://backend/items
+Fix CMD to server.js, add RUN npm install --omit=dev, docker build -t docker-fix:1.0 ., docker run -d -p 3000:3000 docker-fix:1.0, lab check 12
