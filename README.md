@@ -138,3 +138,5 @@ lab reset
 ```
 
 `lab next` starts the next scenario in a random round-robin. It prints the scenario number and how far through the round you are. A scenario does not repeat until every scenario in that round has come up once; then a new shuffled round begins. `lab next linux`, `lab next docker`, and `lab next kubernetes` limit the round to one category. The default is all scenarios. Round progress is stored in `/var/lib/lab` and survives logout. `lab reset` and `lab start N` do not change the round: reset only cleans the machine, and a manual start does not consume or skip a round slot.
+
+`lab start`, `lab next`, and `lab reset` return the shell to `~`. Other `lab` commands leave the current directory unchanged. That happens in a shell function named `lab`, because `/opt/lab/bin/lab` cannot change the directory of the shell that ran it.
