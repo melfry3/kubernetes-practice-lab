@@ -1,5 +1,5 @@
-A Service finds pods by LABELS. Compare:
-  kubectl get svc catalog-api -o yaml | grep -A2 selector
-  kubectl get pods --show-labels
-Do they match exactly?  Once the endpoints fill in, compare the Service's
-targetPort with the port the app really listens on (kubectl logs deploy/catalog-api).
+The image IS in containerd, but Kubernetes still tries to download it. Why?
+Look at the image tag in k8s/deployment.yaml, and at what imagePullPolicy the pod
+actually got:  kubectl get deploy orders-api -o yaml | grep -i pull
+Rule: if the tag is :latest (or missing) and no policy is set, Kubernetes
+defaults to imagePullPolicy: Always.

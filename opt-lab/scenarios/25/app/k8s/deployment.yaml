@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: inventory-api
+  name: greeting-api
   labels:
-    app: inventory-api
+    app: greeting-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: inventory-api
+      app: greeting-api
   template:
     metadata:
       labels:
-        app: inventory-api
+        app: greeting-api
     spec:
       containers:
-        - name: inventory-api
-          image: inventory-api:1.0
+        - name: greeting-api
+          image: greeting-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

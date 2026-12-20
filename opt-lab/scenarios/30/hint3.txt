@@ -1,1 +1,4 @@
-The Secret's key is api_key (underscore); the Deployment asks for api-key (hyphen). Change key: api_key in k8s/deployment.yaml and apply.
+In the Dockerfile, before USER node, add:
+  RUN mkdir -p /app/data && chown -R node:node /app/data
+(or use COPY --chown=node:node . .). Rebuild with a NEW tag (audit-api:1.1), import into K3s, update image: in the manifest, apply.
+(Alternative: mount an emptyDir volume at /app/data.)

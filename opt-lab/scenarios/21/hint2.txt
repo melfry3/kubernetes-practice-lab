@@ -1,5 +1,4 @@
-The image IS in containerd, but Kubernetes still tries to download it. Why?
-Look at the image tag in k8s/deployment.yaml, and at what imagePullPolicy the pod
-actually got:  kubectl get deploy orders-api -o yaml | grep -i pull
-Rule: if the tag is :latest (or missing) and no policy is set, Kubernetes
-defaults to imagePullPolicy: Always.
+ErrImagePull / ImagePullBackOff means the cluster tried to download hello-api:1.0
+from Docker Hub and couldn't. But you just built it... with Docker.
+K3s doesn't use Docker. It runs containerd, which has its own separate image store.
+Check what K3s can see:   sudo k3s crictl images | grep hello

@@ -1,2 +1,2 @@
-check_deploy default greeting-api
-check_http default greeting-api / 'Hello from the greeting ConfigMap'
+check_deploy default profile-api
+check_http default profile-api / '"ok":true'

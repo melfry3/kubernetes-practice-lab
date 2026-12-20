@@ -1,4 +1,4 @@
 CATEGORY="Docker"
-TITLE="Save an image to a tar file"
-LEVEL="Practice"
-MINUTES="10"
+TITLE="Read and fix a Dockerfile"
+LEVEL="Guided"
+MINUTES="15"

@@ -1,3 +1,4 @@
-The image was built as docker-tag:build. The runbook asks for docker-tag:1.0.
-Create that tag. Do not rebuild unless you want to.
-Done when: docker-tag:1.0 exists and a container from that tag can serve the app.
+The image docker-save:1.0 is already built. Save it to ~/app/docker-save-1.0.tar
+so it can be copied to another host. This is the same idea as exporting an image
+before importing it into K3s.
+Done when: that tar file exists and docker load -i can read it as docker-save:1.0.

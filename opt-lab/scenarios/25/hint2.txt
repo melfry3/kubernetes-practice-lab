@@ -1,1 +1,1 @@
-Three classic mistakes: CMD points at a file that doesn't exist; no 'npm install' step; and 'COPY . .' copies the developer's own node_modules folder into the image (there's no .dockerignore). The copied express module is broken.
+The app needs GREETING. Is there anything in ~/app/k8s that defines it? Is it applied (kubectl get configmap)? Is the Deployment wired to it?

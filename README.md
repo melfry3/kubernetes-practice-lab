@@ -102,7 +102,7 @@ docker images
 sudo k3s crictl images
 ```
 
-Kubernetes scenarios 21 through 24, 26 through 33, and 34 through 41 prepare their image during `lab start`. The image name in the Deployment should appear in `sudo k3s crictl images`. If it is missing, the pod goes to `ErrImagePull` for a reason the scenario did not plant. Build and import it from `~/app`:
+Kubernetes scenarios 20, 22 through 25, and 27 through 41 prepare their image during `lab start`. The image name in the Deployment should appear in `sudo k3s crictl images`. If it is missing, the pod goes to `ErrImagePull` for a reason the scenario did not plant. Build and import it from `~/app`:
 
 ```bash
 docker build -t IMAGE:TAG .
@@ -110,7 +110,7 @@ docker save IMAGE:TAG | sudo k3s ctr images import -
 sudo k3s crictl images | grep IMAGE
 ```
 
-Kubernetes scenarios 20, 25, 42, and 43 leave the image build to you, so a missing image there is expected. Linux and Docker scenarios do not use the cluster.
+Kubernetes scenarios 21, 26, 42, and 43 leave the image build to you, so a missing image there is expected. Linux and Docker scenarios do not use the cluster.
 
 10. Connect as the practice user and confirm the lab answers.
 

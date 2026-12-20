@@ -1,4 +1,3 @@
-The image docker-save:1.0 is already built. Save it to ~/app/docker-save-1.0.tar
-so it can be copied to another host. This is the same idea as exporting an image
-before importing it into K3s.
-Done when: that tar file exists and docker load -i can read it as docker-save:1.0.
+~/app has a Node.js API and a broken Dockerfile. Fix the Dockerfile, build the
+image as docker-fix:1.0, run it, and publish port 3000.
+Done when: image docker-fix:1.0 exists and curl http://127.0.0.1:3000 returns "ok":true.

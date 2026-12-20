@@ -1,2 +1,2 @@
-check_deploy billing billing-api
-check_http billing billing-api / '"ok":true'
+check_deploy default report-api
+check_http default report-api / '"ok":true'

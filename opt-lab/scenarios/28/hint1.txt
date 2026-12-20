@@ -1,1 +1,1 @@
-kubectl get pods -A  shows every namespace. Then re-run: kubectl apply -f k8s/  and read the error carefully.
+No error in the logs means something outside the app killed it. kubectl describe pod -l app=report-api and look at "Last State" and "Reason".

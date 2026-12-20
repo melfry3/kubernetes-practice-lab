@@ -1,1 +1,1 @@
-docker save docker-save:1.0 > ~/app/docker-save-1.0.tar    or    docker save -o FILE IMAGE
+The app file is server.js, not index.js. The image also needs npm install before COPY . .

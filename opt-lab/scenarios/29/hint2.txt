@@ -1,1 +1,1 @@
-EACCES = permission denied. The image's USER is 'node', but WORKDIR /app and everything copied in is owned by root. The app wants to create /app/data. Who can write there?
+Namespaces must exist before you put things in them (kubectl get ns). Also check which namespace each manifest asks for (grep -n namespace k8s/*.yaml). A Service only finds pods in its OWN namespace.

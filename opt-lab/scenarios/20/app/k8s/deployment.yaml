@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: hello-api
+  name: status-api
   labels:
-    app: hello-api
+    app: status-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: hello-api
+      app: status-api
   template:
     metadata:
       labels:
-        app: hello-api
+        app: status-api
     spec:
       containers:
-        - name: hello-api
-          image: hello-api:1.0
+        - name: status-api
+          image: status-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

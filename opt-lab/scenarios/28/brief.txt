@@ -1,4 +1,3 @@
-The team "deployed" billing-api with the manifests in ~/app/k8s, but no billing
-pod is running anywhere. billing-api belongs in the 'billing' namespace.
-Done when: the billing-api Deployment AND Service both live in namespace billing,
-the pod is Ready, and curl through the billing/billing-api Service returns "ok":true.
+report-api keeps dying a few seconds after start, and its logs never show an
+error. Find out what kills it and fix it in the manifest (not the code).
+Done when: Ready with 0 restarts and curl through report-api returns "ok":true.

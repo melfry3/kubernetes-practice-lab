@@ -1,1 +1,1 @@
-docker images | grep docker-save. docker save writes an image to a tar stream.
+Read the Dockerfile line by line. Compare CMD with the real filename. Try docker build and read the error.

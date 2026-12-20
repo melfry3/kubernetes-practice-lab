@@ -4,7 +4,9 @@
 
 Each answer lists the planted faults and one set of commands that makes `lab check` pass. Other fixes are fine too, as long as `lab check` passes. Run the commands from `~/app` unless a step says otherwise.
 
-Old Kubernetes numbers, if you already did those labs: 1→20, 2→21, 3→22, 4→23, 5→24, 6→25, 7→26, 8→27, 9→28, 10→29, 11→30, 12→31, 13→32, 14→33, 15→42, 16→43.
+Old Kubernetes numbers, if you already did those labs: 1→21, 2→22, 3→23, 4→24, 5→25, 6→26, 7→27, 8→28, 9→29, 10→30, 11→31, 12→32, 13→20, 14→33, 15→42, 16→43.
+
+If you already used the previous 43-scenario catalog: Docker 12→16, 13→12, 14→13, 15→14, 16→15; Kubernetes 20→21, 21→22, 22→23, 23→24, 24→25, 25→26, 26→27, 27→28, 28→29, 29→30, 30→31, 31→32, 32→20. Linux 1–11, Docker 17–19, and Kubernetes 33–43 kept their numbers.
 
 ## 1. SSH practice: key file permissions
 
@@ -142,7 +144,52 @@ sudo systemctl enable --now lab-notes
 lab check 11
 ~~~
 
-## 12. Read and fix a Dockerfile
+## 12. Build the image
+
+Category: Docker
+
+Fault: image not built. Fix: docker build -t docker-build:1.0 .
+
+~~~
+docker build -t docker-build:1.0 .
+lab check 12
+~~~
+
+## 13. Run a container and publish the port
+
+Category: Docker
+
+Fault: container started without -p 3000:3000. Fix: rerun with the port mapping.
+
+~~~
+docker rm -f docker-run
+docker run -d --name docker-run -p 3000:3000 docker-run:1.0
+lab check 13
+~~~
+
+## 14. Tag an existing image
+
+Category: Docker
+
+Fault: image exists only as docker-tag:build. Fix: docker tag docker-tag:build docker-tag:1.0
+
+~~~
+docker tag docker-tag:build docker-tag:1.0
+lab check 14
+~~~
+
+## 15. Save an image to a tar file
+
+Category: Docker
+
+Fault: image not saved. Fix: docker save -o ~/app/docker-save-1.0.tar docker-save:1.0
+
+~~~
+docker save -o ~/app/docker-save-1.0.tar docker-save:1.0
+lab check 15
+~~~
+
+## 16. Read and fix a Dockerfile
 
 Category: Docker
 
@@ -152,51 +199,6 @@ Fault: CMD index.js and no npm install. Fix Dockerfile, build docker-fix:1.0, ru
 Fix the Dockerfile (npm install, CMD server.js), then:
 docker build -t docker-fix:1.0 .
 docker run -d -p 3000:3000 docker-fix:1.0
-lab check 12
-~~~
-
-## 13. Build the image
-
-Category: Docker
-
-Fault: image not built. Fix: docker build -t docker-build:1.0 .
-
-~~~
-docker build -t docker-build:1.0 .
-lab check 13
-~~~
-
-## 14. Run a container and publish the port
-
-Category: Docker
-
-Fault: container started without -p 3000:3000. Fix: rerun with the port mapping.
-
-~~~
-docker rm -f docker-run
-docker run -d --name docker-run -p 3000:3000 docker-run:1.0
-lab check 14
-~~~
-
-## 15. Tag an existing image
-
-Category: Docker
-
-Fault: image exists only as docker-tag:build. Fix: docker tag docker-tag:build docker-tag:1.0
-
-~~~
-docker tag docker-tag:build docker-tag:1.0
-lab check 15
-~~~
-
-## 16. Save an image to a tar file
-
-Category: Docker
-
-Fault: image not saved. Fix: docker save -o ~/app/docker-save-1.0.tar docker-save:1.0
-
-~~~
-docker save -o ~/app/docker-save-1.0.tar docker-save:1.0
 lab check 16
 ~~~
 
@@ -239,141 +241,7 @@ docker run -d -p 3000:3000 docker-npm:1.0
 lab check 19
 ~~~
 
-## 20. First deploy: build, import, run
-
-Fault: image built with Docker is not visible to K3s (containerd).
-Fix: docker build -t hello-api:1.0 . ; docker save hello-api:1.0 | sudo k3s ctr images import - ; kubectl apply -f k8s/ ; kubectl delete pod -l app=hello-api.
-
-~~~
-docker build -t hello-api:1.0 .
-docker save hello-api:1.0 | sudo k3s ctr images import -
-kubectl apply -f k8s/
-lab check 20
-~~~
-
-## 21. The :latest trap (ErrImagePull)
-
-Fault: image orders-api:latest with no imagePullPolicy -> defaults to Always -> tries Docker Hub -> ErrImagePull, though the image is imported.
-Fix: imagePullPolicy: IfNotPresent (or Never), or retag to orders-api:1.0, import, update the manifest.
-
-~~~
-sed -i 's|image: orders-api:latest|image: orders-api:latest\n          imagePullPolicy: IfNotPresent|' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 21
-~~~
-
-## 22. The Service that goes nowhere
-
-Faults: Service selector app=catalog-api but pods are app=catalog; targetPort 8080 but app listens on 3000.
-Fix: selector app: catalog, targetPort: 3000, apply.
-
-~~~
-sed -i 's|app: catalog-api|app: catalog|; s|targetPort: 8080|targetPort: 3000|' k8s/service.yaml
-kubectl apply -f k8s/service.yaml
-lab check 22
-~~~
-
-## 23. Listening on the wrong address
-
-Fault: app listens on 127.0.0.1 (HOST default). Fix: env HOST=0.0.0.0 or change code and rebuild as profile-api:1.1.
-
-~~~
-perl -0pi -e 's/(          ports:)/          env:\n            - name: HOST\n              value: "0.0.0.0"\n$1/' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 23
-~~~
-
-## 24. CrashLoopBackOff: missing config
-
-Fault: app exits without GREETING; ConfigMap exists in k8s/ but was never applied or referenced. Fix: apply configmap.yaml, add envFrom configMapRef greeting-config.
-
-~~~
-kubectl apply -f k8s/configmap.yaml
-perl -0pi -e 's/(          ports:)/          envFrom:\n            - configMapRef:\n                name: greeting-config\n$1/' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 24
-~~~
-
-## 25. Dockerfile from the junk drawer
-
-Faults: CMD index.js (file is server.js); no npm install; host node_modules (broken express stub) copied in, no .dockerignore. Fix Dockerfile + .dockerignore, rebuild, import, apply.
-
-~~~
-printf 'FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install --omit=dev\nCOPY . .\nCMD ["node", "server.js"]\n' > Dockerfile
-printf 'node_modules\n' > .dockerignore
-docker build -t inventory-api:1.0 .
-docker save inventory-api:1.0 | sudo k3s ctr images import -
-kubectl apply -f k8s/
-lab check 25
-~~~
-
-## 26. Health checks that lie
-
-Faults: readiness on /ready (404), liveness on tcp 8080 (nothing listening). Fix: both to /health on 3000.
-
-~~~
-sed -i 's|path: /ready|path: /health|' k8s/deployment.yaml
-perl -0pi -e 's/tcpSocket:\n(\s+)port: 8080/httpGet:\n$1path: \/health\n$1port: 3000/' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 26
-~~~
-
-## 27. OOMKilled
-
-Fault: memory limit 64Mi, app allocates ~96 MB at startup -> OOMKilled (137). Fix: limit 256Mi.
-
-~~~
-sed -i 's|memory: "64Mi"|memory: "256Mi"|; s|memory: "32Mi"|memory: "128Mi"|' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 27
-~~~
-
-## 28. Wrong namespace
-
-Faults: namespace billing doesn't exist; Service in default can't select pods in billing. Fix: create ns, move Service to billing.
-
-~~~
-kubectl create namespace billing
-sed -i 's|namespace: default|namespace: billing|' k8s/service.yaml
-kubectl apply -f k8s/
-kubectl delete svc billing-api -n default
-lab check 28
-~~~
-
-## 29. Non-root user, permission denied
-
-Fault: USER node can't write /app/data (root-owned). Fix: mkdir+chown in Dockerfile before USER, rebuild 1.1, import, update image.
-
-~~~
-sed -i 's|^USER node|RUN mkdir -p /app/data \&\& chown -R node:node /app/data\nUSER node|' Dockerfile
-docker build -t audit-api:1.1 .
-docker save audit-api:1.1 | sudo k3s ctr images import -
-sed -i 's|audit-api:1.0|audit-api:1.1|' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 29
-~~~
-
-## 30. Secret key typo
-
-Fault: secretKeyRef key api-key vs secret key api_key -> CreateContainerConfigError. Fix key name.
-
-~~~
-sed -i 's|key: api-key|key: api_key|' k8s/deployment.yaml
-kubectl apply -f k8s/deployment.yaml
-lab check 30
-~~~
-
-## 31. Two services can't talk (DNS)
-
-Fault: BACKEND_URL http://inventory-backend:8080 but Service is 'backend' on port 80. Fix: http://backend/items.
-
-~~~
-sed -i 's|http://inventory-backend:8080/items|http://backend/items|' k8s/frontend.yaml
-kubectl apply -f k8s/frontend.yaml
-lab check 31
-~~~
-
-## 32. kubectl can't reach the cluster
+## 20. kubectl can't reach the cluster
 
 Faults: ~/.kube/config missing (k3s.yaml root-only); manifest tag 1.0 but imported tag v1. Fix: copy kubeconfig, fix tag.
 
@@ -384,6 +252,140 @@ sudo chown $USER: ~/.kube/config
 chmod 600 ~/.kube/config
 sed -i 's|status-api:1.0|status-api:v1|' k8s/deployment.yaml
 kubectl apply -f k8s/
+lab check 20
+~~~
+
+## 21. First deploy: build, import, run
+
+Fault: image built with Docker is not visible to K3s (containerd).
+Fix: docker build -t hello-api:1.0 . ; docker save hello-api:1.0 | sudo k3s ctr images import - ; kubectl apply -f k8s/ ; kubectl delete pod -l app=hello-api.
+
+~~~
+docker build -t hello-api:1.0 .
+docker save hello-api:1.0 | sudo k3s ctr images import -
+kubectl apply -f k8s/
+lab check 21
+~~~
+
+## 22. The :latest trap (ErrImagePull)
+
+Fault: image orders-api:latest with no imagePullPolicy -> defaults to Always -> tries Docker Hub -> ErrImagePull, though the image is imported.
+Fix: imagePullPolicy: IfNotPresent (or Never), or retag to orders-api:1.0, import, update the manifest.
+
+~~~
+sed -i 's|image: orders-api:latest|image: orders-api:latest\n          imagePullPolicy: IfNotPresent|' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 22
+~~~
+
+## 23. The Service that goes nowhere
+
+Faults: Service selector app=catalog-api but pods are app=catalog; targetPort 8080 but app listens on 3000.
+Fix: selector app: catalog, targetPort: 3000, apply.
+
+~~~
+sed -i 's|app: catalog-api|app: catalog|; s|targetPort: 8080|targetPort: 3000|' k8s/service.yaml
+kubectl apply -f k8s/service.yaml
+lab check 23
+~~~
+
+## 24. Listening on the wrong address
+
+Fault: app listens on 127.0.0.1 (HOST default). Fix: env HOST=0.0.0.0 or change code and rebuild as profile-api:1.1.
+
+~~~
+perl -0pi -e 's/(          ports:)/          env:\n            - name: HOST\n              value: "0.0.0.0"\n$1/' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 24
+~~~
+
+## 25. CrashLoopBackOff: missing config
+
+Fault: app exits without GREETING; ConfigMap exists in k8s/ but was never applied or referenced. Fix: apply configmap.yaml, add envFrom configMapRef greeting-config.
+
+~~~
+kubectl apply -f k8s/configmap.yaml
+perl -0pi -e 's/(          ports:)/          envFrom:\n            - configMapRef:\n                name: greeting-config\n$1/' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 25
+~~~
+
+## 26. Dockerfile from the junk drawer
+
+Faults: CMD index.js (file is server.js); no npm install; host node_modules (broken express stub) copied in, no .dockerignore. Fix Dockerfile + .dockerignore, rebuild, import, apply.
+
+~~~
+printf 'FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install --omit=dev\nCOPY . .\nCMD ["node", "server.js"]\n' > Dockerfile
+printf 'node_modules\n' > .dockerignore
+docker build -t inventory-api:1.0 .
+docker save inventory-api:1.0 | sudo k3s ctr images import -
+kubectl apply -f k8s/
+lab check 26
+~~~
+
+## 27. Health checks that lie
+
+Faults: readiness on /ready (404), liveness on tcp 8080 (nothing listening). Fix: both to /health on 3000.
+
+~~~
+sed -i 's|path: /ready|path: /health|' k8s/deployment.yaml
+perl -0pi -e 's/tcpSocket:\n(\s+)port: 8080/httpGet:\n$1path: \/health\n$1port: 3000/' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 27
+~~~
+
+## 28. OOMKilled
+
+Fault: memory limit 64Mi, app allocates ~96 MB at startup -> OOMKilled (137). Fix: limit 256Mi.
+
+~~~
+sed -i 's|memory: "64Mi"|memory: "256Mi"|; s|memory: "32Mi"|memory: "128Mi"|' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 28
+~~~
+
+## 29. Wrong namespace
+
+Faults: namespace billing doesn't exist; Service in default can't select pods in billing. Fix: create ns, move Service to billing.
+
+~~~
+kubectl create namespace billing
+sed -i 's|namespace: default|namespace: billing|' k8s/service.yaml
+kubectl apply -f k8s/
+kubectl delete svc billing-api -n default
+lab check 29
+~~~
+
+## 30. Non-root user, permission denied
+
+Fault: USER node can't write /app/data (root-owned). Fix: mkdir+chown in Dockerfile before USER, rebuild 1.1, import, update image.
+
+~~~
+sed -i 's|^USER node|RUN mkdir -p /app/data \&\& chown -R node:node /app/data\nUSER node|' Dockerfile
+docker build -t audit-api:1.1 .
+docker save audit-api:1.1 | sudo k3s ctr images import -
+sed -i 's|audit-api:1.0|audit-api:1.1|' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 30
+~~~
+
+## 31. Secret key typo
+
+Fault: secretKeyRef key api-key vs secret key api_key -> CreateContainerConfigError. Fix key name.
+
+~~~
+sed -i 's|key: api-key|key: api_key|' k8s/deployment.yaml
+kubectl apply -f k8s/deployment.yaml
+lab check 31
+~~~
+
+## 32. Two services can't talk (DNS)
+
+Fault: BACKEND_URL http://inventory-backend:8080 but Service is 'backend' on port 80. Fix: http://backend/items.
+
+~~~
+sed -i 's|http://inventory-backend:8080/items|http://backend/items|' k8s/frontend.yaml
+kubectl apply -f k8s/frontend.yaml
 lab check 32
 ~~~
 

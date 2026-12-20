@@ -1,7 +1,5 @@
 FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm install --omit=dev
+WORKDIR /usr/src/app
 COPY . .
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "index.js"]

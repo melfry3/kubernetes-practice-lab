@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="Listening on the wrong address"
-LEVEL="Practice"
-MINUTES="15"
+TITLE="The Service that goes nowhere"
+LEVEL="Guided"
+MINUTES="20"

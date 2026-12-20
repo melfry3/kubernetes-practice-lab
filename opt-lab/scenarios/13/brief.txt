@@ -1,4 +1,4 @@
-The Dockerfile in ~/app is already correct. Nothing has been built yet.
-Build the image and tag it docker-build:1.0. You do not need to run it for this
-scenario, but the image must be a successful build of this app.
-Done when: docker image docker-build:1.0 exists and was built from this Dockerfile.
+The image docker-run:1.0 is already built. A container may already exist, but
+nothing answers on the host port 3000. Run the container so host port 3000 maps
+to container port 3000.
+Done when: curl http://127.0.0.1:3000 returns "ok":true.

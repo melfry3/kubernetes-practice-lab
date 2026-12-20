@@ -1,1 +1,5 @@
-127.0.0.1 inside a container means "only this container". Traffic from the Service arrives on the pod IP, not loopback. Look at how server.js picks HOST.
+A Service finds pods by LABELS. Compare:
+  kubectl get svc catalog-api -o yaml | grep -A2 selector
+  kubectl get pods --show-labels
+Do they match exactly?  Once the endpoints fill in, compare the Service's
+targetPort with the port the app really listens on (kubectl logs deploy/catalog-api).

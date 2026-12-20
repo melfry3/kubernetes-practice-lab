@@ -1,2 +1,2 @@
-check_deploy default inventory-api
-check_http default inventory-api / '"ok":true'
+check_deploy default greeting-api
+check_http default greeting-api / 'Hello from the greeting ConfigMap'

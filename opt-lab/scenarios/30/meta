@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="Secret key typo"
+TITLE="Non-root user, permission denied"
 LEVEL="Practice"
-MINUTES="10"
+MINUTES="20"

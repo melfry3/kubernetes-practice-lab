@@ -1,12 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: billing-api
-  namespace: default
+  name: report-api
 spec:
   type: ClusterIP
   selector:
-    app: billing-api
+    app: report-api
   ports:
     - name: http
       port: 80

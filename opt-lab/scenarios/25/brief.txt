@@ -1,5 +1,4 @@
-A developer handed you inventory-api "working on my laptop" with their Dockerfile.
-Build it, deploy it with the manifests in ~/app/k8s, and get it serving.
-Done when: the pod is Ready with 0 restarts and curl through the inventory-api
-Service returns "ok":true.  Tip: you can test an image before Kubernetes with
-docker run --rm -p 3000:3000 <image>  and curl localhost:3000 from a 2nd SSH window.
+greeting-api keeps restarting. Get it stable, using the configuration the team
+already wrote (do not hard-code values in the image).
+Done when: the pod is Ready with 0 restarts and curl through the greeting-api
+Service returns the greeting from the ConfigMap.

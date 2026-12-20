@@ -1,5 +1,5 @@
-kubectl apply -f k8s/configmap.yaml, then add under the container in k8s/deployment.yaml:
-          envFrom:
-            - configMapRef:
-                name: greeting-config
-kubectl apply -f k8s/deployment.yaml ; kubectl get pods
+Quick fix: add an env var to the container in k8s/deployment.yaml:
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+kubectl apply -f k8s/deployment.yaml. (Code fix: change the default to '0.0.0.0', rebuild with a new tag, import, update the image.)

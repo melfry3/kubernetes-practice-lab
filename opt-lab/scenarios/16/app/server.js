@@ -3,12 +3,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.get('/', (req, res) => {
-  res.json({ ok: true, service: 'docker-save', message: 'saved image' });
+  res.json({ ok: true, service: 'docker-fix', message: 'fixed dockerfile' });
 });
 
 app.get('/health', (req, res) => res.send('ok'));
 
 const HOST = '0.0.0.0';
 app.listen(PORT, HOST, () => {
-  console.log('docker-save listening on ' + HOST + ':' + PORT);
+  console.log('docker-fix listening on ' + HOST + ':' + PORT);
 });

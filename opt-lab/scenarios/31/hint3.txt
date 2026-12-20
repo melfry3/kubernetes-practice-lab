@@ -1,1 +1,1 @@
-Set BACKEND_URL in k8s/frontend.yaml to  http://backend/items  (Service 'backend', port 80). kubectl apply -f k8s/frontend.yaml. Test DNS from inside: kubectl exec deploy/frontend -- wget -qO- http://backend/items
+The Secret's key is api_key (underscore); the Deployment asks for api-key (hyphen). Change key: api_key in k8s/deployment.yaml and apply.

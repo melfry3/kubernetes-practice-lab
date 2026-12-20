@@ -1,31 +1,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: payments-api
+  name: audit-api
   labels:
-    app: payments-api
+    app: audit-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: payments-api
+      app: audit-api
   template:
     metadata:
       labels:
-        app: payments-api
+        app: audit-api
     spec:
       containers:
-        - name: payments-api
-          image: payments-api:1.0
+        - name: audit-api
+          image: audit-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
-          env:
-            - name: API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: payments-secrets
-                  key: api-key
           resources:
             requests:
               memory: "64Mi"

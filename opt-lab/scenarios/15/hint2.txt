@@ -1,1 +1,1 @@
-docker tag SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]
+docker save docker-save:1.0 > ~/app/docker-save-1.0.tar    or    docker save -o FILE IMAGE

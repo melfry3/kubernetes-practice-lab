@@ -1,4 +1,4 @@
 CATEGORY="Docker"
-TITLE="Read and fix a Dockerfile"
+TITLE="Build the image"
 LEVEL="Guided"
-MINUTES="15"
+MINUTES="10"

@@ -1,7 +1,2 @@
-Copy the image from Docker into K3s's containerd:
-  docker save hello-api:1.0 | sudo k3s ctr images import -
-Then let Kubernetes retry right away (or wait for the back-off):
-  kubectl delete pod -l app=hello-api
-  kubectl get pods
-Test:  kubectl get svc hello-api   then   curl http://<CLUSTER-IP>
-Finally:  lab check 20
+mkdir -p ~/.kube && sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown $USER: ~/.kube/config && chmod 600 ~/.kube/config
+The imported tag is status-api:v1 but the manifest asks for status-api:1.0: set image: status-api:v1 in k8s/deployment.yaml, then kubectl apply -f k8s/

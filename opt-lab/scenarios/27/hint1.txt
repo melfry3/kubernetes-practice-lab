@@ -1,1 +1,1 @@
-No error in the logs means something outside the app killed it. kubectl describe pod -l app=report-api and look at "Last State" and "Reason".
+kubectl describe pod -l app=metrics-api and read Events: look for "Readiness probe failed" and "Liveness probe failed".

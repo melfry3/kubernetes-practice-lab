@@ -1,14 +1,18 @@
 const express = require('express');
 const app = express();
 const PORT = process.env.PORT || 3000;
-
+const GREETING = process.env.GREETING;
+if (!GREETING) {
+  console.error('FATAL: missing required configuration value GREETING');
+  process.exit(1);
+}
 app.get('/', (req, res) => {
-  res.json({ ok: true, service: 'inventory-api', message: 'inventory-api: 17 items in stock' });
+  res.json({ ok: true, service: 'greeting-api', message: GREETING });
 });
 
 app.get('/health', (req, res) => res.send('ok'));
 
 const HOST = '0.0.0.0';
 app.listen(PORT, HOST, () => {
-  console.log('inventory-api listening on ' + HOST + ':' + PORT);
+  console.log('greeting-api listening on ' + HOST + ':' + PORT);
 });
