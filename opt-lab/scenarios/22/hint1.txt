@@ -1,4 +1,2 @@
-The pod is fine, so the problem is between the Service and the pod.
-  kubectl get svc catalog-api
-  kubectl get endpoints catalog-api
-An empty ENDPOINTS column means the Service has found no pods at all.
+Start with: kubectl get pods, then kubectl describe pod <name> and read Events.
+Then check whether K3s really has the image:  sudo k3s crictl images | grep orders

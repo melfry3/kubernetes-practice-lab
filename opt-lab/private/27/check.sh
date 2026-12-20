@@ -1,2 +1,2 @@
-check_deploy default report-api
-check_http default report-api / '"ok":true'
+check_deploy default metrics-api
+check_http default metrics-api / '"ok":true'

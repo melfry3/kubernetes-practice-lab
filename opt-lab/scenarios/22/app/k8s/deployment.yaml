@@ -1,23 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: catalog-api
+  name: orders-api
   labels:
-    app: catalog
+    app: orders-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: catalog
+      app: orders-api
   template:
     metadata:
       labels:
-        app: catalog
+        app: orders-api
     spec:
       containers:
-        - name: catalog-api
-          image: catalog-api:1.0
-          imagePullPolicy: IfNotPresent
+        - name: orders-api
+          image: orders-api:latest
           ports:
             - containerPort: 3000
           resources:

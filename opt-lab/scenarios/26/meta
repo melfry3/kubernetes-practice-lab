@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="Health checks that lie"
+TITLE="Dockerfile from the junk drawer"
 LEVEL="Practice"
-MINUTES="15"
+MINUTES="20"

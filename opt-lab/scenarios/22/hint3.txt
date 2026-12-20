@@ -1,6 +1,8 @@
-Two fixes in k8s/service.yaml:
-  selector:  app: catalog        (must match the pod label)
-  targetPort: 3000               (the app listens on 3000)
-  kubectl apply -f k8s/service.yaml
-  kubectl get endpoints catalog-api     (should show <pod-ip>:3000)
-  curl http://<CLUSTER-IP>   ;  lab check 22
+Either fix works:
+ a) Add  imagePullPolicy: IfNotPresent  under image: in k8s/deployment.yaml
+    (same indent as image:), then  kubectl apply -f k8s/deployment.yaml
+ b) Better habit: give it a real version tag:
+    docker tag orders-api:latest orders-api:1.0
+    docker save orders-api:1.0 | sudo k3s ctr images import -
+    and set image: orders-api:1.0 in the manifest, then apply.
+Then: kubectl get pods ; lab check 22

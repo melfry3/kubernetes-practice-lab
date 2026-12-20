@@ -1,25 +1,31 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: status-api
+  name: payments-api
   labels:
-    app: status-api
+    app: payments-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: status-api
+      app: payments-api
   template:
     metadata:
       labels:
-        app: status-api
+        app: payments-api
     spec:
       containers:
-        - name: status-api
-          image: status-api:1.0
+        - name: payments-api
+          image: payments-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: payments-secrets
+                  key: api-key
           resources:
             requests:
               memory: "64Mi"

@@ -1,1 +1,1 @@
-docker save -o ~/app/docker-save-1.0.tar docker-save:1.0 && lab check 16
+Fix CMD to server.js, add RUN npm install --omit=dev, docker build -t docker-fix:1.0 ., docker run -d -p 3000:3000 docker-fix:1.0, lab check 16

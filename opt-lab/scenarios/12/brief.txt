@@ -1,3 +1,4 @@
-~/app has a Node.js API and a broken Dockerfile. Fix the Dockerfile, build the
-image as docker-fix:1.0, run it, and publish port 3000.
-Done when: image docker-fix:1.0 exists and curl http://127.0.0.1:3000 returns "ok":true.
+The Dockerfile in ~/app is already correct. Nothing has been built yet.
+Build the image and tag it docker-build:1.0. You do not need to run it for this
+scenario, but the image must be a successful build of this app.
+Done when: docker image docker-build:1.0 exists and was built from this Dockerfile.

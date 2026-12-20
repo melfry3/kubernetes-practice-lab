@@ -1,22 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: audit-api
+  name: billing-api
+  namespace: billing
   labels:
-    app: audit-api
+    app: billing-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: audit-api
+      app: billing-api
   template:
     metadata:
       labels:
-        app: audit-api
+        app: billing-api
     spec:
       containers:
-        - name: audit-api
-          image: audit-api:1.0
+        - name: billing-api
+          image: billing-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

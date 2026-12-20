@@ -1,4 +1,4 @@
 CATEGORY="Docker"
-TITLE="Tag an existing image"
+TITLE="Save an image to a tar file"
 LEVEL="Practice"
 MINUTES="10"

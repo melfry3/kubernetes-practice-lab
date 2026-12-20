@@ -1,5 +1,6 @@
-Quick fix: add an env var to the container in k8s/deployment.yaml:
-          env:
-            - name: HOST
-              value: "0.0.0.0"
-kubectl apply -f k8s/deployment.yaml. (Code fix: change the default to '0.0.0.0', rebuild with a new tag, import, update the image.)
+Two fixes in k8s/service.yaml:
+  selector:  app: catalog        (must match the pod label)
+  targetPort: 3000               (the app listens on 3000)
+  kubectl apply -f k8s/service.yaml
+  kubectl get endpoints catalog-api     (should show <pod-ip>:3000)
+  curl http://<CLUSTER-IP>   ;  lab check 23

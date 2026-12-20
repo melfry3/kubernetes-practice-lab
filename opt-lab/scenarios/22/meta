@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="The Service that goes nowhere"
+TITLE="The :latest trap (ErrImagePull)"
 LEVEL="Guided"
 MINUTES="20"

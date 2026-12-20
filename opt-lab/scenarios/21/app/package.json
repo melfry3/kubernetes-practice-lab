@@ -1,5 +1,5 @@
 {
-  "name": "orders-api",
+  "name": "hello-api",
   "version": "1.0.0",
   "private": true,
   "main": "server.js",

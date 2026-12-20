@@ -1,1 +1,1 @@
-docker rm -f docker-run 2>/dev/null; docker run -d --name docker-run -p 3000:3000 docker-run:1.0 && lab check 14
+docker tag docker-tag:build docker-tag:1.0 && lab check 14

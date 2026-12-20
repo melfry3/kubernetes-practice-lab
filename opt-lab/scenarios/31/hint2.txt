@@ -1,1 +1,1 @@
-Inside the cluster, a Service is reachable by its NAME (same namespace) or name.namespace.svc.cluster.local, on the Service's 'port' (not the container port). kubectl get svc  - what's the backend Service really called, and on which port?
+CreateContainerConfigError = Kubernetes couldn't build the container's config (a missing Secret/ConfigMap or KEY). Compare: kubectl get secret payments-secrets -o yaml (look under data:) vs the secretKeyRef in the deployment.

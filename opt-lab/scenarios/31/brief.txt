@@ -1,3 +1,2 @@
-Two services: frontend calls backend. Both pods are Running and Ready, but
-curl through the frontend Service returns a 502 error.
-Done when: curl through the frontend Service returns "ok":true with a list of items.
+payments-api never even starts: no logs at all. Fix it.
+Done when: Ready with 0 restarts and curl through payments-api returns "ok":true.

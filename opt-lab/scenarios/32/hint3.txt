@@ -1,2 +1,1 @@
-mkdir -p ~/.kube && sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown $USER: ~/.kube/config && chmod 600 ~/.kube/config
-The imported tag is status-api:v1 but the manifest asks for status-api:1.0: set image: status-api:v1 in k8s/deployment.yaml, then kubectl apply -f k8s/
+Set BACKEND_URL in k8s/frontend.yaml to  http://backend/items  (Service 'backend', port 80). kubectl apply -f k8s/frontend.yaml. Test DNS from inside: kubectl exec deploy/frontend -- wget -qO- http://backend/items

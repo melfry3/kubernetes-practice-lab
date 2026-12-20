@@ -1,1 +1,1 @@
-cd ~/app && ls. docker build needs a tag: docker build -t NAME:TAG .
+docker ps -a and docker images. curl localhost:3000. A container can be Up without a published port.

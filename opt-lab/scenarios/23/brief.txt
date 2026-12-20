@@ -1,3 +1,5 @@
-profile-api is Running and Ready, its Service has endpoints, yet every curl
-through the Service fails. Find out why and fix it.
-Done when: curl through the profile-api Service returns "ok":true.
+catalog-api is deployed. The pod shows Running and Ready, logs look healthy,
+but nothing can reach it through its Service.
+
+Goal: make the catalog-api Service actually deliver traffic to the pod.
+Done when: curl through the catalog-api Service returns "ok":true.

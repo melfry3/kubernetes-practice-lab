@@ -1,9 +1,5 @@
-Dockerfile:
-  FROM node:20-alpine
-  WORKDIR /app
-  COPY package*.json ./
-  RUN npm install --omit=dev
-  COPY . .
-  CMD ["node", "server.js"]
-plus a .dockerignore containing: node_modules
-Rebuild, import into K3s (new tag if you already imported 1.0, e.g. 1.1, and update the manifest), apply.
+kubectl apply -f k8s/configmap.yaml, then add under the container in k8s/deployment.yaml:
+          envFrom:
+            - configMapRef:
+                name: greeting-config
+kubectl apply -f k8s/deployment.yaml ; kubectl get pods

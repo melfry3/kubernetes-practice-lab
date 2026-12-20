@@ -1,1 +1,1 @@
-Read the Dockerfile line by line. Compare CMD with the real filename. Try docker build and read the error.
+cd ~/app && ls. docker build needs a tag: docker build -t NAME:TAG .
