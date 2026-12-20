@@ -1,1 +1,1 @@
-docker images | grep docker-tag. Tags are extra names for the same image id.
+docker images | grep docker-save. docker save writes an image to a tar stream.

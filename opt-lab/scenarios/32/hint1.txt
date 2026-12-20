@@ -1,1 +1,1 @@
-Run kubectl get nodes and read the error from the top. Which file is it trying to read, and who owns it?  ls -l /etc/rancher/k3s/k3s.yaml
+Read the frontend's error and logs: kubectl logs deploy/frontend. What URL is it calling?

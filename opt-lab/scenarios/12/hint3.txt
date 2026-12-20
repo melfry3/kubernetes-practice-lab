@@ -1,1 +1,1 @@
-Fix CMD to server.js, add RUN npm install --omit=dev, docker build -t docker-fix:1.0 ., docker run -d -p 3000:3000 docker-fix:1.0, lab check 12
+cd ~/app && docker build -t docker-build:1.0 . && docker images | grep docker-build && lab check 12

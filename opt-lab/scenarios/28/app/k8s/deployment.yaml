@@ -1,30 +1,29 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: billing-api
-  namespace: billing
+  name: report-api
   labels:
-    app: billing-api
+    app: report-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: billing-api
+      app: report-api
   template:
     metadata:
       labels:
-        app: billing-api
+        app: report-api
     spec:
       containers:
-        - name: billing-api
-          image: billing-api:1.0
+        - name: report-api
+          image: report-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           resources:
             requests:
-              memory: "64Mi"
+              memory: "32Mi"
               cpu: "50m"
             limits:
-              memory: "256Mi"
+              memory: "64Mi"
               cpu: "500m"

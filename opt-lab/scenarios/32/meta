@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="kubectl can't reach the cluster"
+TITLE="Two services can't talk (DNS)"
 LEVEL="Practice"
-MINUTES="15"
+MINUTES="20"

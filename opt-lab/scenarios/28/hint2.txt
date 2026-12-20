@@ -1,1 +1,1 @@
-Namespaces must exist before you put things in them (kubectl get ns). Also check which namespace each manifest asks for (grep -n namespace k8s/*.yaml). A Service only finds pods in its OWN namespace.
+OOMKilled = the container went over its memory limit and the kernel killed it (exit code 137). Compare resources.limits.memory with what the app does at startup (server.js).

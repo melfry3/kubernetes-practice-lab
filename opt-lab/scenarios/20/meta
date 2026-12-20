@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="First deploy: build, import, run"
-LEVEL="Guided"
-MINUTES="20"
+TITLE="kubectl can't reach the cluster"
+LEVEL="Practice"
+MINUTES="15"

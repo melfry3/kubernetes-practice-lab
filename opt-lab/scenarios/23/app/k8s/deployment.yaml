@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: profile-api
+  name: catalog-api
   labels:
-    app: profile-api
+    app: catalog
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: profile-api
+      app: catalog
   template:
     metadata:
       labels:
-        app: profile-api
+        app: catalog
     spec:
       containers:
-        - name: profile-api
-          image: profile-api:1.0
+        - name: catalog-api
+          image: catalog-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

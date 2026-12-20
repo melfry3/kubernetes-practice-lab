@@ -1,4 +1,4 @@
 CATEGORY="Docker"
-TITLE="Run a container and publish the port"
+TITLE="Tag an existing image"
 LEVEL="Practice"
 MINUTES="10"

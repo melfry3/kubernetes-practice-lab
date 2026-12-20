@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: greeting-api
+  name: profile-api
   labels:
-    app: greeting-api
+    app: profile-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: greeting-api
+      app: profile-api
   template:
     metadata:
       labels:
-        app: greeting-api
+        app: profile-api
     spec:
       containers:
-        - name: greeting-api
-          image: greeting-api:1.0
+        - name: profile-api
+          image: profile-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

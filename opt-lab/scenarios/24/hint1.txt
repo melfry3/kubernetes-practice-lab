@@ -1,1 +1,1 @@
-CrashLoopBackOff = the process starts and exits, over and over. The reason is in the logs. Try: kubectl logs deploy/greeting-api  (and --previous on a crashed pod)
+Endpoints exist, so the Service->pod wiring is OK. What does the app say it is listening on?  kubectl logs deploy/profile-api

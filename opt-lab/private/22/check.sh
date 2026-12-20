@@ -1,2 +1,2 @@
-check_deploy default catalog-api
-check_http default catalog-api / '"ok":true'
+check_deploy default orders-api
+check_http default orders-api / '"ok":true'

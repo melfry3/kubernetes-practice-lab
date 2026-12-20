@@ -1,1 +1,1 @@
-kubectl get pods shows a STATUS that isn't CrashLoopBackOff. kubectl describe pod -l app=payments-api and read the last Events.
+kubectl logs deploy/audit-api (or --previous). What file operation fails, and on which path?

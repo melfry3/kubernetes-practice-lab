@@ -1,4 +1,3 @@
-The image docker-run:1.0 is already built. A container may already exist, but
-nothing answers on the host port 3000. Run the container so host port 3000 maps
-to container port 3000.
-Done when: curl http://127.0.0.1:3000 returns "ok":true.
+The image was built as docker-tag:build. The runbook asks for docker-tag:1.0.
+Create that tag. Do not rebuild unless you want to.
+Done when: docker-tag:1.0 exists and a container from that tag can serve the app.

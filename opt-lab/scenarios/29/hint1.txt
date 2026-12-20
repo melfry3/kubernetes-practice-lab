@@ -1,1 +1,1 @@
-kubectl logs deploy/audit-api (or --previous). What file operation fails, and on which path?
+kubectl get pods -A  shows every namespace. Then re-run: kubectl apply -f k8s/  and read the error carefully.

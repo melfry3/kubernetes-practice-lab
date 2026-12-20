@@ -51,11 +51,11 @@ lab reset</pre>
 <table class="cat">
 <tr><th>#</th><th>Category</th><th>What you practice</th></tr>
 <tr><td class="n">1&ndash;11</td><td>Linux</td><td>SSH keys, files, sudo, PATH, packages, processes, ports, logs, env, systemd</td></tr>
-<tr><td class="n">12&ndash;19</td><td>Docker</td><td>Dockerfile, build, run with <code>-p</code>, tag, save, rebuild, logs, npm</td></tr>
-<tr><td class="n">20&ndash;41</td><td>Kubernetes</td><td>Build, import, deploy, Service, probes, config, later cluster objects</td></tr>
+<tr><td class="n">12&ndash;19</td><td>Docker</td><td>Build, run with <code>-p</code>, tag, save, Dockerfile, rebuild, logs, npm</td></tr>
+<tr><td class="n">20&ndash;41</td><td>Kubernetes</td><td>Kubeconfig, build, import, deploy, Service, probes, config, later cluster objects</td></tr>
 <tr><td class="n">42&ndash;43</td><td>Kubernetes</td><td>Timed combined rehearsals: 30 min, then 60 min</td></tr>
 </table>
-<p class="note">If you already did the original Kubernetes labs: old 1&ndash;14 are now 20&ndash;33, old 15 is now 42, old 16 is now 43. Linux and Docker scenarios do not use the cluster. Kubernetes scenarios 20, 25, 42, and 43 leave the image build to you.</p>
+<p class="note">If you already did the original Kubernetes labs: old 1&ndash;12 are now 21&ndash;32, old 13 is now 20, old 14 is now 33, old 15 is now 42, old 16 is now 43. If you already used the previous 43-scenario catalog: Docker 12 is now 16, Docker 13&ndash;16 are now 12&ndash;15, Kubernetes 20&ndash;31 are now 21&ndash;32, and Kubernetes 32 is now 20. Linux and Docker scenarios do not use the cluster. Kubernetes scenarios 21, 26, 42, and 43 leave the image build to you.</p>
 </td>
 </tr></tbody></table>
 
@@ -179,15 +179,15 @@ docker load -i image.tar</pre>
 <td class="r">
 <h3>Traps by lab</h3>
 <ul>
-<li><b>12 Dockerfile:</b> read it line by line. <code>CMD</code> must start the real file (<code>server.js</code>, not <code>index.js</code>). The image also needs <code>RUN npm install --omit=dev</code> after <code>COPY package*.json ./</code>. Then build, run with <code>-p 3000:3000</code>, and curl.</li>
-<li><b>13 Build:</b> the Dockerfile is already correct. Run <code>docker build -t docker-build:1.0 .</code> and watch the build output. The image must exist.</li>
-<li><b>14 Publish the port:</b> the image is already built. If a leftover container holds the name or port, remove it, then run:
+<li><b>12 Build:</b> the Dockerfile is already correct. Run <code>docker build -t docker-build:1.0 .</code> and watch the build output. The image must exist.</li>
+<li><b>13 Publish the port:</b> the image is already built. If a leftover container holds the name or port, remove it, then run:
 <pre>docker run -d --name docker-run -p 3000:3000 docker-run:1.0</pre></li>
-<li><b>15 Tag:</b> do not rebuild unless you want to.
+<li><b>14 Tag:</b> do not rebuild unless you want to.
 <pre>docker tag docker-tag:build docker-tag:1.0</pre></li>
-<li><b>16 Save:</b>
+<li><b>15 Save:</b>
 <pre>docker save -o ~/app/docker-save-1.0.tar docker-save:1.0</pre>
 The tar must load back as that image.</li>
+<li><b>16 Dockerfile:</b> read it line by line. <code>CMD</code> must start the real file (<code>server.js</code>, not <code>index.js</code>). The image also needs <code>RUN npm install --omit=dev</code> after <code>COPY package*.json ./</code>. Then build, run with <code>-p 3000:3000</code>, and curl.</li>
 <li><b>17 Rebuild:</b> source changed; the running container still has the old image. Rebuild with a <b>new tag</b>, replace the container, and publish 3000:
 <pre>docker build -t docker-rebuild:1.1 .
 docker rm -f docker-rebuild
@@ -322,13 +322,13 @@ Google: <code>kubernetes envFrom configMapRef deployment</code>.</li>
 <ul>
 <li><b>ConfigMap/Secret changed:</b> running pods don't pick it up; run <code>kubectl rollout restart deploy/&lt;name&gt;</code>.</li>
 <li><b>Wrong namespace:</b> names only resolve inside a namespace; a Service only sees pods in its own namespace. Create the namespace first. <code>kubectl get pods -A</code>, then <code>-n &lt;ns&gt;</code>.</li>
-<li class="keep"><b>kubeconfig:</b> kubectl "permission denied" or "connection refused localhost:8080" means a kubeconfig problem. <code>sudo k3s kubectl ...</code> works as a fallback. kubectl reads <code>~/.kube/config</code> (or <code>$KUBECONFIG</code>). K3s writes <code>/etc/rancher/k3s/k3s.yaml</code>, and only root can read it. Give your user a readable copy:
+<li class="keep"><b>kubeconfig (lab 20):</b> kubectl "permission denied" or "connection refused localhost:8080" means a kubeconfig problem. <code>sudo k3s kubectl ...</code> works as a fallback. kubectl reads <code>~/.kube/config</code> (or <code>$KUBECONFIG</code>). K3s writes <code>/etc/rancher/k3s/k3s.yaml</code>, and only root can read it. Give your user a readable copy:
 <pre>mkdir -p ~/.kube
 sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
 sudo chown $USER: ~/.kube/config
 chmod 600 ~/.kube/config</pre>
 If the task says kubectl must work without sudo, the fallback is not enough.</li>
-<li><b>Service DNS (lab 31):</b> inside the cluster, call another Service by its <b>name</b> and its Service <code>port</code>, not the container port. Example: <code>http://backend/items</code> if the Service is named <code>backend</code> and listens on 80. Test from inside: <code>kubectl exec deploy/frontend -- wget -qO- http://backend/items</code>.</li>
+<li><b>Service DNS (lab 32):</b> inside the cluster, call another Service by its <b>name</b> and its Service <code>port</code>, not the container port. Example: <code>http://backend/items</code> if the Service is named <code>backend</code> and listens on 80. Test from inside: <code>kubectl exec deploy/frontend -- wget -qO- http://backend/items</code>.</li>
 <li><b>Ingress host (lab 34):</b> the Service can work in-cluster while Ingress still fails. The Ingress <code>host</code> must match the name you curl, and the backend Service name and port must be right. Test with the Host header against Traefik:
 <pre>kubectl get ingress,svc
 curl -H "Host: shop.k8s-lab.local" http://&lt;TRAEFIK-CLUSTER-IP&gt;/</pre></li>
@@ -387,7 +387,7 @@ CMD ["node", "server.js"]</pre>
 npm-debug.log
 .git</pre>
 <p><code>COPY package*.json ./</code> copies <code>package.json</code> and <code>package-lock.json</code> if it exists. <code>COPY . .</code> copies the build folder into WORKDIR, including a local <code>node_modules</code> unless <code>.dockerignore</code> excludes it. A Dockerfile change does nothing until you rebuild. Use a new tag if that tag was already imported.</p>
-<p><b>Non-root variant (lab 29):</b> keep <code>USER node</code>, but create and chown any folder the app writes <i>before</i> that line:</p>
+<p><b>Non-root variant (lab 30):</b> keep <code>USER node</code>, but create and chown any folder the app writes <i>before</i> that line:</p>
 <pre>RUN mkdir -p /app/data &amp;&amp; chown -R node:node /app/data
 USER node</pre>
 

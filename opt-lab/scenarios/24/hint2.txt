@@ -1,1 +1,1 @@
-The app needs GREETING. Is there anything in ~/app/k8s that defines it? Is it applied (kubectl get configmap)? Is the Deployment wired to it?
+127.0.0.1 inside a container means "only this container". Traffic from the Service arrives on the pod IP, not loopback. Look at how server.js picks HOST.

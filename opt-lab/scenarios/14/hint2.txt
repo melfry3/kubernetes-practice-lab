@@ -1,1 +1,1 @@
-docker run -d -p 3000:3000 --name something IMAGE maps host port to container port. Stop/remove a leftover container if the name or port is taken.
+docker tag SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]

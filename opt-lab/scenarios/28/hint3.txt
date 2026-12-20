@@ -1,1 +1,1 @@
-kubectl create namespace billing ; set namespace: billing in k8s/service.yaml ; kubectl apply -f k8s/ ; kubectl delete svc billing-api -n default (cleanup) ; kubectl -n billing get pods,svc,endpoints
+Raise the limit: limits.memory "256Mi" (and requests a bit higher, e.g. "128Mi"). kubectl apply -f k8s/deployment.yaml.

@@ -1,37 +1,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: metrics-api
+  name: inventory-api
   labels:
-    app: metrics-api
+    app: inventory-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: metrics-api
+      app: inventory-api
   template:
     metadata:
       labels:
-        app: metrics-api
+        app: inventory-api
     spec:
       containers:
-        - name: metrics-api
-          image: metrics-api:1.0
+        - name: inventory-api
+          image: inventory-api:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
-          readinessProbe:
-            httpGet:
-              path: /ready
-              port: 3000
-            initialDelaySeconds: 2
-            periodSeconds: 5
-          livenessProbe:
-            tcpSocket:
-              port: 8080
-            initialDelaySeconds: 5
-            periodSeconds: 5
-            failureThreshold: 3
           resources:
             requests:
               memory: "64Mi"

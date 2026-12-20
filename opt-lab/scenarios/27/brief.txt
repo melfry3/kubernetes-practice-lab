@@ -1,3 +1,3 @@
-report-api keeps dying a few seconds after start, and its logs never show an
-error. Find out what kills it and fix it in the manifest (not the code).
-Done when: Ready with 0 restarts and curl through report-api returns "ok":true.
+metrics-api starts, logs say it's listening, but the pod never becomes Ready and
+keeps getting restarted. Fix the deployment.
+Done when: Ready with 0 restarts and curl through the metrics-api Service returns "ok":true.

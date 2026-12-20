@@ -1,4 +1,4 @@
-Security made audit-api run as a non-root user. Since then it crashes on start.
-Fix it WITHOUT going back to running as root.
-Done when: Ready with 0 restarts, the container runs as a non-root user, and
-curl through the audit-api Service returns "ok":true.
+The team "deployed" billing-api with the manifests in ~/app/k8s, but no billing
+pod is running anywhere. billing-api belongs in the 'billing' namespace.
+Done when: the billing-api Deployment AND Service both live in namespace billing,
+the pod is Ready, and curl through the billing/billing-api Service returns "ok":true.

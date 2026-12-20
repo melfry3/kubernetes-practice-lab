@@ -170,33 +170,33 @@ lab reset         # clean slate; round-robin progress is kept
 
 `lab start` always wipes everything first, so you can redo any scenario as often as you like. `lab next` draws scenarios in a random order and does not repeat one until every scenario in that round has come up once. When the round is finished, the next `lab next` starts a new shuffled round. `lab next linux`, `lab next docker`, and `lab next kubernetes` keep a separate round for that category. A manual `lab start N` does not consume or skip a round slot, and `lab reset` does not reshuffle or rewind the round.
 
-The catalog order is Linux and SSH first (1–11), then Docker (12–19), then Kubernetes (20–41), with the timed rehearsals at the end (42–43). If you already practiced the original 16 Kubernetes labs, they moved: old 1–14 are now 20–33, old 15 is now 42, and old 16 is now 43.
+The catalog order is Linux and SSH first (1–11), then Docker (12–19), then Kubernetes (20–41), with the timed rehearsals at the end (42–43). If you already practiced the original 16 Kubernetes labs, they moved: old 1–12 are now 21–32, old 13 is now 20, old 14 is now 33, old 15 is now 42, and old 16 is now 43. If you already used the previous 43-scenario catalog, Docker 12 is now 16, Docker 13–16 are now 12–15, Kubernetes 20–31 are now 21–32, and Kubernetes 32 is now 20.
 
-For Kubernetes scenarios 21 through 24, 26 through 33, and 34 through 41, setup also builds the scenario image and imports it into K3s. After `lab start`, confirm that image is present before you debug the pod:
+For Kubernetes scenarios 20, 22 through 25, and 27 through 41, setup also builds the scenario image and imports it into K3s. After `lab start`, confirm that image is present before you debug the pod:
 
 ```bash
 grep -n image ~/app/k8s/*.yaml
 sudo k3s crictl images
 ```
 
-If the Deployment's image is not listed, setup did not leave it in K3s. Build and import it from `~/app` with `docker build -t IMAGE:TAG .` and `docker save IMAGE:TAG | sudo k3s ctr images import -`. A Windows copy of the lab can drop the executable bit on the setup scripts; provisioning restores it, and `lab start` runs those scripts with bash even when the bit is missing. Kubernetes scenarios 20, 25, 42, and 43 expect you to build the image yourself. Linux and Docker scenarios do not use the cluster.
+If the Deployment's image is not listed, setup did not leave it in K3s. Build and import it from `~/app` with `docker build -t IMAGE:TAG .` and `docker save IMAGE:TAG | sudo k3s ctr images import -`. A Windows copy of the lab can drop the executable bit on the setup scripts; provisioning restores it, and `lab start` runs those scripts with bash even when the bit is missing. Kubernetes scenarios 21, 26, 42, and 43 expect you to build the image yourself. Linux and Docker scenarios do not use the cluster.
 
 You have passwordless `sudo` on the lab VM (you'll need it for `sudo k3s ctr images import`). **Typing `sudo cat /opt/lab/solutions/...` is cheating.**
 
 ---
 
-## 6. Guided walkthroughs: Kubernetes scenarios 20 to 22
+## 6. Guided walkthroughs: Kubernetes scenarios 21 to 23
 
-These three walkthroughs are the original first Kubernetes labs. They are now numbered 20, 21, and 22. Start with Linux 1–11 and Docker 12–19 if you want the host and image basics first.
+These three walkthroughs are the original first Kubernetes labs. They are now numbered 21, 22, and 23. Start with Linux 1–11 and Docker 12–19 if you want the host and image basics first.
 
-### Scenario 20: First deploy (build, import, run)
+### Scenario 21: First deploy (build, import, run)
 
 **What you'll practice:** the exact baseline the interview asks for. Goal: do it without notes in under 10 minutes by Dec 20.
 
 **Step 1. Start and read.**
 
 ~~~
-lab start 20
+lab start 21
 cd ~/app
 ls -la
 cat README.md
@@ -286,17 +286,17 @@ Expected: `{"ok":true,"service":"hello-api","message":"Hello from hello-api"}`. 
 **Step 9. Check.**
 
 ~~~
-lab check 20
+lab check 21
 ~~~
 
-**Say in the interview:** "Pods Running isn't done. Done is a 200 through the Service." Then repeat the scenario from `lab start 20` without this page.
+**Say in the interview:** "Pods Running isn't done. Done is a 200 through the Service." Then repeat the scenario from `lab start 21` without this page.
 
-### Scenario 21: The :latest trap (ErrImagePull even though the image is there)
+### Scenario 22: The :latest trap (ErrImagePull even though the image is there)
 
 **Step 1.**
 
 ~~~
-lab start 21
+lab start 22
 cd ~/app && cat README.md
 kubectl get pods
 ~~~
@@ -358,17 +358,17 @@ Why the delete: the Deployment was created with :latest, so Kubernetes stored im
 ~~~
 kubectl get svc orders-api
 curl http://<CLUSTER-IP>
-lab check 21
+lab check 22
 ~~~
 
 **Say in the interview:** "Using :latest is the trap: the default pull policy becomes Always. I'd pin a version tag." Azure analogy: deploying "latest" from ACR with no pinned version.
 
-### Scenario 22: The Service that goes nowhere
+### Scenario 23: The Service that goes nowhere
 
 **Step 1.**
 
 ~~~
-lab start 22
+lab start 23
 kubectl get pods
 kubectl logs deploy/catalog-api
 ~~~
@@ -422,16 +422,18 @@ nano k8s/service.yaml        # targetPort: 8080  ->  targetPort: 3000
 kubectl apply -f k8s/service.yaml
 kubectl get endpoints catalog-api     # now <pod-ip>:3000
 curl http://<CLUSTER-IP>
-lab check 22
+lab check 23
 ~~~
 
 **The three ports, said out loud:** "The Service listens on `port` 80, forwards to `targetPort`, which must be the port the app really listens on (3000). `containerPort` in the Deployment is mostly documentation." Two faults stacked on one object is typical: fix one, re-test, find the next.
 
 ---
 
-## 7. Scenario briefs (no walkthroughs except 20 to 22; use the loop and the hints)
+## 7. Scenario briefs (no walkthroughs except 21 to 23; use the loop and the hints)
 
-Old Kubernetes numbers, if you already did those labs: 1→20, 2→21, 3→22, 4→23, 5→24, 6→25, 7→26, 8→27, 9→28, 10→29, 11→30, 12→31, 13→32, 14→33, 15→42, 16→43.
+Old Kubernetes numbers, if you already did those labs: 1→21, 2→22, 3→23, 4→24, 5→25, 6→26, 7→27, 8→28, 9→29, 10→30, 11→31, 12→32, 13→20, 14→33, 15→42, 16→43.
+
+If you already used the previous 43-scenario catalog: Docker 12→16, 13→12, 14→13, 15→14, 16→15; Kubernetes 20→21, 21→22, 22→23, 23→24, 24→25, 25→26, 26→27, 27→28, 28→29, 29→30, 30→31, 31→32, 32→20. Linux 1–11, Docker 17–19, and Kubernetes 33–43 kept their numbers.
 
 | # | Category | Scenario | Target | What it trains |
 |---|---|---|---|---|
@@ -446,27 +448,27 @@ Old Kubernetes numbers, if you already did those labs: 1→20, 2→21, 3→22, 4
 | 9 | Linux | Read the log and fix the config | 15 min | The log names the bad value; fix the config and restart. |
 | 10 | Linux | Environment variables | 10 min | The process needs `APP_MODE=lab` in its environment. |
 | 11 | Linux | systemd service will not start | 20 min | `systemctl status`, `journalctl -u`, unit file, `daemon-reload`. |
-| 12 | Docker | Read and fix a Dockerfile | 15 min | CMD filename and `npm install` in the image. |
-| 13 | Docker | Build the image | 10 min | `docker build -t name:tag .` |
-| 14 | Docker | Run a container and publish the port | 10 min | `docker run -p 3000:3000` |
-| 15 | Docker | Tag an existing image | 10 min | `docker tag` without rebuilding. |
-| 16 | Docker | Save an image to a tar file | 10 min | `docker save`, the same idea as exporting before a K3s import. |
+| 12 | Docker | Build the image | 10 min | `docker build -t name:tag .` |
+| 13 | Docker | Run a container and publish the port | 10 min | `docker run -p 3000:3000` |
+| 14 | Docker | Tag an existing image | 10 min | `docker tag` without rebuilding. |
+| 15 | Docker | Save an image to a tar file | 10 min | `docker save`, the same idea as exporting before a K3s import. |
+| 16 | Docker | Read and fix a Dockerfile | 15 min | CMD filename and `npm install` in the image. |
 | 17 | Docker | Rebuild after a code change | 15 min | Source changed; the running container still has the old image. |
 | 18 | Docker | Container logs: missing environment | 15 min | `docker logs`, then rerun with `-e`. |
 | 19 | Docker | npm dependencies missing from package.json | 15 min | `require('express')` needs the dependency in package.json. |
-| 20 | Kubernetes | First deploy: build, import, run | 20 min | Build, import into K3s, apply, curl the Service. |
-| 21 | Kubernetes | The :latest trap | 20 min | `:latest` defaults to imagePullPolicy Always. |
-| 22 | Kubernetes | The Service that goes nowhere | 20 min | Selector and targetPort. |
-| 23 | Kubernetes | Listening on the wrong address | 15 min | Pod Ready and endpoints present, yet curl fails. Read what the app says it's listening on. |
-| 24 | Kubernetes | CrashLoopBackOff: missing config | 15 min | The app exits at startup. Logs (and `--previous`), plus wiring config into a Deployment. |
-| 25 | Kubernetes | Dockerfile from the junk drawer | 20 min | Read a Dockerfile line by line. Test with `docker run` before Kubernetes. Rebuild and re-import after changes. |
-| 26 | Kubernetes | Health checks that lie | 15 min | Readiness vs liveness probes, and reading probe failures in Events. |
-| 27 | Kubernetes | OOMKilled | 15 min | A container killed with no app error. Last State / Reason / exit code 137, and resources.limits. |
-| 28 | Kubernetes | Wrong namespace | 15 min | `kubectl get pods -A`, `-n <ns>`, and why a Service only sees pods in its own namespace. |
-| 29 | Kubernetes | Non-root user, permission denied | 20 min | Linux file ownership inside images; fix it without running as root. |
-| 30 | Kubernetes | Secret key typo | 10 min | CreateContainerConfigError, and reading a Secret's keys. |
-| 31 | Kubernetes | Two services can't talk (DNS) | 20 min | Service DNS names, Service port vs container port, and `kubectl exec ... -- wget` from inside a pod. |
-| 32 | Kubernetes | kubectl can't reach the cluster | 15 min | The kubeconfig trap on a fresh host, plus checking which image tags K3s really has. |
+| 20 | Kubernetes | kubectl can't reach the cluster | 15 min | The kubeconfig trap on a fresh host, plus checking which image tags K3s really has. |
+| 21 | Kubernetes | First deploy: build, import, run | 20 min | Build, import into K3s, apply, curl the Service. |
+| 22 | Kubernetes | The :latest trap | 20 min | `:latest` defaults to imagePullPolicy Always. |
+| 23 | Kubernetes | The Service that goes nowhere | 20 min | Selector and targetPort. |
+| 24 | Kubernetes | Listening on the wrong address | 15 min | Pod Ready and endpoints present, yet curl fails. Read what the app says it's listening on. |
+| 25 | Kubernetes | CrashLoopBackOff: missing config | 15 min | The app exits at startup. Logs (and `--previous`), plus wiring config into a Deployment. |
+| 26 | Kubernetes | Dockerfile from the junk drawer | 20 min | Read a Dockerfile line by line. Test with `docker run` before Kubernetes. Rebuild and re-import after changes. |
+| 27 | Kubernetes | Health checks that lie | 15 min | Readiness vs liveness probes, and reading probe failures in Events. |
+| 28 | Kubernetes | OOMKilled | 15 min | A container killed with no app error. Last State / Reason / exit code 137, and resources.limits. |
+| 29 | Kubernetes | Wrong namespace | 15 min | `kubectl get pods -A`, `-n <ns>`, and why a Service only sees pods in its own namespace. |
+| 30 | Kubernetes | Non-root user, permission denied | 20 min | Linux file ownership inside images; fix it without running as root. |
+| 31 | Kubernetes | Secret key typo | 10 min | CreateContainerConfigError, and reading a Secret's keys. |
+| 32 | Kubernetes | Two services can't talk (DNS) | 20 min | Service DNS names, Service port vs container port, and `kubectl exec ... -- wget` from inside a pod. |
 | 33 | Kubernetes | Malformed URL in the config | 15 min | CrashLoopBackOff from a bad config value: `kubectl logs --previous`, tracing an env var back to its ConfigMap, and why a ConfigMap change needs `kubectl rollout restart`. |
 | 34 | Kubernetes | Ingress host does not match | 20 min | Service works in-cluster; Ingress host must match the name you curl. |
 | 35 | Kubernetes | Persistent volume not mounted | 20 min | PVC Bound is not enough; the Deployment must mount it. |
@@ -490,13 +492,13 @@ Fitted around your calendar: Tue Dec 15 Docusign 8:45 AM and Vertafore 1:00 PM; 
 | Day | Session (MT) | Do |
 |---|---|---|
 | Mon Dec 14 | evening, 30 min | Connect with start-lab.cmd. Do section 3. Read section 4. |
-| Tue Dec 15 | evening, 45 min | Original Kubernetes scenario 1 (now 20) with the walkthrough, then again without it. |
-| Wed Dec 16 | morning, 90 min | Scenario 20 from memory (target 15 min). Scenarios 21 and 22 with walkthroughs, then once each without. |
-| Thu Dec 17 | 90 min | Scenarios 23, 24, 25, 26. Narrate out loud as if Ryan's watching. |
-| Fri Dec 18 | 60–90 min | Scenarios 27, 28, 29. Redo any you needed hint 3 for. |
-| Sat Dec 19 | 2 hours | Scenarios 30, 31, 32, 33, then Combined A (42) timed at 30 min. |
-| Sun Dec 20 | 90 min | Combined B (43): full 60-minute rehearsal with a timer, talking the whole time. Then scenario 20 speed run (under 10 min). After that, Linux 1–11 and Docker 12–19, or `lab next`. |
-| Mon Dec 21 | morning, 20 min | Warm-up: scenario 20 speed run. On the interview laptop, test Google Meet "share entire screen", close Copilot and any AI extensions, and test `ssh -i` with a key. |
+| Tue Dec 15 | evening, 45 min | Original Kubernetes scenario 1 (now 21) with the walkthrough, then again without it. |
+| Wed Dec 16 | morning, 90 min | Scenario 21 from memory (target 15 min). Scenarios 22 and 23 with walkthroughs, then once each without. |
+| Thu Dec 17 | 90 min | Scenarios 24, 25, 26, 27. Narrate out loud as if Ryan's watching. |
+| Fri Dec 18 | 60–90 min | Scenarios 28, 29, 30. Redo any you needed hint 3 for. |
+| Sat Dec 19 | 2 hours | Scenarios 31, 32, 20, 33, then Combined A (42) timed at 30 min. |
+| Sun Dec 20 | 90 min | Combined B (43): full 60-minute rehearsal with a timer, talking the whole time. Then scenario 21 speed run (under 10 min). After that, Linux 1–11 and Docker 12–19, or `lab next`. |
+| Mon Dec 21 | morning, 20 min | Warm-up: scenario 21 speed run. On the interview laptop, test Google Meet "share entire screen", close Copilot and any AI extensions, and test `ssh -i` with a key. |
 
 ---
 
@@ -505,7 +507,7 @@ Fitted around your calendar: Tue Dec 15 Docusign 8:45 AM and Vertafore 1:00 PM; 
 - **README first.** Their README defines "done". Restate it aloud.
 - **Ask:** "Is this K3s? Is Docker on this host? Which namespace should I use? Anything off-limits?"
 - **No Docker?** They may use `nerdctl`, `podman` or `buildah`; the build syntax is nearly the same, and the import step still applies. Google "k3s import image from docker".
-- **kubectl permission denied** or "connection refused localhost:8080": kubeconfig problem (scenario 13). `sudo k3s kubectl ...` works as a fallback.
+- **kubectl permission denied** or "connection refused localhost:8080": kubeconfig problem (scenario 20). `sudo k3s kubectl ...` works as a fallback.
   kubectl reads `~/.kube/config` (or `$KUBECONFIG`). K3s writes `/etc/rancher/k3s/k3s.yaml`, and only root can read it. Give your user a readable copy:
 
   ```bash

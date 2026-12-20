@@ -1,2 +1,2 @@
-check_deploy default metrics-api
-check_http default metrics-api / '"ok":true'
+check_deploy default inventory-api
+check_http default inventory-api / '"ok":true'

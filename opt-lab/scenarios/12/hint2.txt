@@ -1,1 +1,1 @@
-The app file is server.js, not index.js. The image also needs npm install before COPY . .
+The trailing dot is the build context (this folder). Watch the build output for errors.

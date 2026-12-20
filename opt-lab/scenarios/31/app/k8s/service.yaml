@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: status-api
+  name: payments-api
 spec:
   type: ClusterIP
   selector:
-    app: status-api
+    app: payments-api
   ports:
     - name: http
       port: 80

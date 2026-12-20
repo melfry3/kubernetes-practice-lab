@@ -1,2 +1,5 @@
-Start with: kubectl get pods, then kubectl describe pod <name> and read Events.
-Then check whether K3s really has the image:  sudo k3s crictl images | grep orders
+Work in order: build -> deploy -> look.
+  cd ~/app && docker build -t hello-api:1.0 .
+  kubectl apply -f k8s/
+  kubectl get pods        (watch with: kubectl get pods -w, Ctrl+C to stop)
+What STATUS does the pod show? What does 'kubectl describe pod <name>' say under Events?

@@ -1,22 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: orders-api
+  name: hello-api
   labels:
-    app: orders-api
+    app: hello-api
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: orders-api
+      app: hello-api
   template:
     metadata:
       labels:
-        app: orders-api
+        app: hello-api
     spec:
       containers:
-        - name: orders-api
-          image: orders-api:latest
+        - name: hello-api
+          image: hello-api:1.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           resources:

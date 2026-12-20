@@ -1,4 +1,4 @@
 CATEGORY="Kubernetes"
-TITLE="Non-root user, permission denied"
+TITLE="Wrong namespace"
 LEVEL="Practice"
-MINUTES="20"
+MINUTES="15"

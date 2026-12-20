@@ -1,1 +1,1 @@
-Compare the probes in k8s/deployment.yaml with what server.js serves (which paths? which port?). kubectl exec deploy/metrics-api -- wget -qO- localhost:3000/health
+Three classic mistakes: CMD points at a file that doesn't exist; no 'npm install' step; and 'COPY . .' copies the developer's own node_modules folder into the image (there's no .dockerignore). The copied express module is broken.

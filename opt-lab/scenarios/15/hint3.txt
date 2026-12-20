@@ -1,1 +1,1 @@
-docker tag docker-tag:build docker-tag:1.0 && lab check 15
+docker save -o ~/app/docker-save-1.0.tar docker-save:1.0 && lab check 15

@@ -1,2 +1,2 @@
-check_deploy default orders-api
-check_http default orders-api / '"ok":true'
+check_deploy default hello-api
+check_http default hello-api / '"ok":true'

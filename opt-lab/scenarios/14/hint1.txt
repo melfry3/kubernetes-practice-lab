@@ -1,1 +1,1 @@
-docker ps -a and docker images. curl localhost:3000. A container can be Up without a published port.
+docker images | grep docker-tag. Tags are extra names for the same image id.

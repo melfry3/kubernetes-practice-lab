@@ -1,4 +1,4 @@
 CATEGORY="Docker"
-TITLE="Build the image"
-LEVEL="Guided"
+TITLE="Run a container and publish the port"
+LEVEL="Practice"
 MINUTES="10"
