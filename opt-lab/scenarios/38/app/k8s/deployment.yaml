@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: settings-api
+  labels:
+    app: settings-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: settings-api
+  template:
+    metadata:
+      labels:
+        app: settings-api
+    spec:
+      containers:
+        - name: settings-api
+          image: settings-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - name: settings
+              mountPath: /etc/config
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+      volumes:
+        - name: settings
+          configMap:
+            name: settings-config

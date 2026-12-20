@@ -1,0 +1,1 @@
+Raise the limit: limits.memory "256Mi" (and requests a bit higher, e.g. "128Mi"). kubectl apply -f k8s/deployment.yaml.

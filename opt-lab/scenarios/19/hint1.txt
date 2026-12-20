@@ -1,0 +1,1 @@
+docker build -t docker-npm:1.0 . and read the npm / node error. cat package.json and server.js.

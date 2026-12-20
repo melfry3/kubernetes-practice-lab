@@ -1,0 +1,1 @@
+Change the command to node seed.js (the file in the image), delete the failed Job, apply again, lab check 36

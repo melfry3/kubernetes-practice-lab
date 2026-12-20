@@ -1,1 +1,1 @@
-Point both probes at the real health endpoint: httpGet path /health, port 3000 (for readiness AND liveness). Apply.
+kill the PID from pgrep -af lab-hog, or pkill -f lab-hog, then lab check 7

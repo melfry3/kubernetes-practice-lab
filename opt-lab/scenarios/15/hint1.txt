@@ -1,1 +1,1 @@
-Use the loop: get pods -> describe (Events) -> logs -> endpoints -> curl. Fix the first error you see, then re-run the loop.
+docker images | grep docker-tag. Tags are extra names for the same image id.

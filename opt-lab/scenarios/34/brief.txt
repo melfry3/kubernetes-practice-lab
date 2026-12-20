@@ -1,0 +1,6 @@
+shop-api is Running and its Service works inside the cluster. K3s includes an
+Ingress controller. Requests for host shop.k8s-lab.local should reach shop-api,
+but the Ingress in ~/app/k8s is wrong.
+Done when: the shop-api pod is Ready with 0 restarts, curl through the Service
+returns "ok":true, and a request with Host shop.k8s-lab.local through the
+Ingress controller (Traefik) returns "ok":true.

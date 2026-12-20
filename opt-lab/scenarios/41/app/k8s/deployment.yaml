@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boot-api
+  labels:
+    app: boot-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: boot-api
+  template:
+    metadata:
+      labels:
+        app: boot-api
+    spec:
+      containers:
+        - name: boot-api
+          image: boot-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /started
+              port: 3000
+            periodSeconds: 2
+            failureThreshold: 6
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"

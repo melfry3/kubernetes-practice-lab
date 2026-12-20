@@ -1,4 +1,3 @@
-The team "deployed" billing-api with the manifests in ~/app/k8s, but no billing
-pod is running anywhere. billing-api belongs in the 'billing' namespace.
-Done when: the billing-api Deployment AND Service both live in namespace billing,
-the pod is Ready, and curl through the billing/billing-api Service returns "ok":true.
+~/app/run.sh starts a small service. It failed. The reason is in ~/app/logs/run.log.
+Fix the configuration (not the script) and start it again so it stays up.
+Done when: ~/app/logs/run.log shows ready, and the pid in ~/app/run.pid is alive.

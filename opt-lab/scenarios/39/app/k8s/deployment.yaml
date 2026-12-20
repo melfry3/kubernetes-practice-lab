@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpu-api
+  labels:
+    app: cpu-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cpu-api
+  template:
+    metadata:
+      labels:
+        app: cpu-api
+    spec:
+      containers:
+        - name: cpu-api
+          image: cpu-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "32"
+            limits:
+              memory: "256Mi"
+              cpu: "32"

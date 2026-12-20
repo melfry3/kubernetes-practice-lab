@@ -1,0 +1,1 @@
+kubectl get pods,pvc. kubectl logs deploy/notes-api. The app expects /data/message.txt.

@@ -1,2 +1,5 @@
-payments-api never even starts: no logs at all. Fix it.
-Done when: Ready with 0 restarts and curl through payments-api returns "ok":true.
+A systemd unit lab-notes.service is installed but not running. The unit file
+points at the wrong script path. Fix the unit, reload systemd, and start the
+service.
+Done when: systemctl is-active lab-notes is active, and curl http://127.0.0.1:3000
+returns "ok":true.

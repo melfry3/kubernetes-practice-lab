@@ -1,0 +1,1 @@
+A code change does nothing until you docker build again. Then stop the old container and run the new image with -p 3000:3000.

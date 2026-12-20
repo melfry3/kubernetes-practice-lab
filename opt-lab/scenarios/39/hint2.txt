@@ -1,0 +1,1 @@
+A request larger than the node can give will never schedule. Compare requests.cpu with kubectl describe node.

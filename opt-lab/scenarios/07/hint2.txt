@@ -1,1 +1,1 @@
-Compare the probes in k8s/deployment.yaml with what server.js serves (which paths? which port?). kubectl exec deploy/metrics-api -- wget -qO- localhost:3000/health
+kill PID sends SIGTERM. kill -9 is the last resort. Confirm with ps aux | grep lab-hog or pgrep -af lab-hog.

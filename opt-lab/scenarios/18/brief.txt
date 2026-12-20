@@ -1,0 +1,3 @@
+A container named docker-logs was started from image docker-logs:1.0 and keeps
+exiting. Read its logs, then run it correctly so it stays up on port 3000.
+Done when: curl http://127.0.0.1:3000 returns "ok":true.

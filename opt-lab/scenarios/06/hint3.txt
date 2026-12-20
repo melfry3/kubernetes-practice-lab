@@ -1,9 +1,1 @@
-Dockerfile:
-  FROM node:20-alpine
-  WORKDIR /app
-  COPY package*.json ./
-  RUN npm install --omit=dev
-  COPY . .
-  CMD ["node", "server.js"]
-plus a .dockerignore containing: node_modules
-Rebuild, import into K3s (new tag if you already imported 1.0, e.g. 1.1, and update the manifest), apply.
+sudo apt-get update && sudo apt-get install -y tree && tree --version && lab check 6

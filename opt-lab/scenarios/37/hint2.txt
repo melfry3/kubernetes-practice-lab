@@ -1,0 +1,1 @@
+The init container looks for /config/ready. The ConfigMap volume is mounted at a different path.

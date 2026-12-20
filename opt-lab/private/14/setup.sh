@@ -1,5 +1,5 @@
 set -u
-. /opt/lab/private/common.sh
-build_import "$APP/inventory" inventory:1.0
-build_import "$APP/pricing" pricing-api:1.0
-kubectl apply -f "$APP/k8s/" >/dev/null
+docker build -q -t docker-run:1.0 "$APP" >/dev/null
+# running, but no published port
+docker rm -f docker-run >/dev/null 2>&1 || true
+docker run -d --name docker-run docker-run:1.0 >/dev/null

@@ -1,1 +1,1 @@
-kubectl get pods -A  shows every namespace. Then re-run: kubectl apply -f k8s/  and read the error carefully.
+cat ~/app/logs/run.log and cat ~/app/run.sh. The log names the bad value.

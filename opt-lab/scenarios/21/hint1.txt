@@ -1,0 +1,2 @@
+Start with: kubectl get pods, then kubectl describe pod <name> and read Events.
+Then check whether K3s really has the image:  sudo k3s crictl images | grep orders

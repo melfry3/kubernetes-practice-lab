@@ -1,0 +1,4 @@
+CATEGORY="Kubernetes"
+TITLE="ConfigMap file mounted at the wrong path"
+LEVEL="Practice"
+MINUTES="15"

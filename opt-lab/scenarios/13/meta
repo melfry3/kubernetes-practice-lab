@@ -1,3 +1,4 @@
-TITLE="kubectl can't reach the cluster"
-LEVEL="Practice"
-MINUTES="15"
+CATEGORY="Docker"
+TITLE="Build the image"
+LEVEL="Guided"
+MINUTES="10"

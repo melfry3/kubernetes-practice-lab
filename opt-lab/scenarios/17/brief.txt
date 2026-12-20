@@ -1,0 +1,4 @@
+~/app/server.js was updated to say version 2, but the running container still
+serves the old image. Rebuild with a new tag, replace the container, and publish
+port 3000.
+Done when: curl http://127.0.0.1:3000 returns version 2.

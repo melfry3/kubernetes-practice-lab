@@ -1,1 +1,1 @@
-(a) docker save tasks-api:1.0 | sudo k3s ctr images import -  (b) configMapRef name tasks-config vs ConfigMap tasks-configmap: make them match and apply configmap.yaml  (c) Dockerfile copies to /src but WORKDIR is /app: use COPY package*.json ./ , RUN npm install --omit=dev , COPY . .  then rebuild as 1.1 and import  (d) remove the PORT=8080 env (app should listen on 3000).
+docker save -o ~/app/docker-save-1.0.tar docker-save:1.0 && lab check 16

@@ -1,1 +1,1 @@
-CrashLoopBackOff = the process starts and exits, over and over. The reason is in the logs. Try: kubectl logs deploy/greeting-api  (and --previous on a crashed pod)
+echo $PATH shows the directories the shell searches. ls /opt/lab-extra/bin shows the helper.

@@ -1,0 +1,1 @@
+(1) imagePullPolicy: Always -> IfNotPresent. (2) Dockerfile is missing RUN npm install --omit=dev (after COPY package*.json). (3) Service targetPort 8080 -> 3000. And import: docker save notes-api:1.0 | sudo k3s ctr images import -

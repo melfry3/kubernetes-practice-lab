@@ -1,1 +1,1 @@
-Namespaces must exist before you put things in them (kubectl get ns). Also check which namespace each manifest asks for (grep -n namespace k8s/*.yaml). A Service only finds pods in its OWN namespace.
+The config file is ~/app/etc/app.conf. MODE must be production.

@@ -1,3 +1,5 @@
-profile-api is Running and Ready, its Service has endpoints, yet every curl
-through the Service fails. Find out why and fix it.
-Done when: curl through the profile-api Service returns "ok":true.
+~/app/bin/report.sh should be runnable by you, and ~/app/data/out.txt should be
+writable by you. Right now the script is not executable and the data file is
+owned by root.
+Done when: you can run ~/app/bin/report.sh without sudo and it writes OK to
+~/app/data/out.txt.

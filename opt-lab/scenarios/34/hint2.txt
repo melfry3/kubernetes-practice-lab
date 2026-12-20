@@ -1,0 +1,1 @@
+kubectl get ingress shop-api -o yaml. The host must be shop.k8s-lab.local and the backend Service must be shop-api port 80.

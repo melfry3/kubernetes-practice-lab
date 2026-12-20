@@ -1,0 +1,1 @@
+kubectl reads ~/.kube/config (or $KUBECONFIG). K3s writes its admin config to /etc/rancher/k3s/k3s.yaml, readable only by root. Give yourself a copy. Then check what image tag K3s actually has: sudo k3s crictl images | grep status

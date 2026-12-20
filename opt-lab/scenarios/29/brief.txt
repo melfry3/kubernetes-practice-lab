@@ -1,0 +1,4 @@
+Security made audit-api run as a non-root user. Since then it crashes on start.
+Fix it WITHOUT going back to running as root.
+Done when: Ready with 0 restarts, the container runs as a non-root user, and
+curl through the audit-api Service returns "ok":true.

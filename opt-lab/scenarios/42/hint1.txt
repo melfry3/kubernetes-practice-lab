@@ -1,0 +1,1 @@
+Use the loop: get pods -> describe (Events) -> logs -> endpoints -> curl. Fix the first error you see, then re-run the loop.

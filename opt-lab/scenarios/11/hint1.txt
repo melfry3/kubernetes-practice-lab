@@ -1,1 +1,1 @@
-kubectl get pods shows a STATUS that isn't CrashLoopBackOff. kubectl describe pod -l app=payments-api and read the last Events.
+systemctl status lab-notes and journalctl -u lab-notes -e show why it failed. cat the unit file.

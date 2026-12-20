@@ -63,6 +63,7 @@ cat > /etc/motd <<'EOF'
   ---------------------------------------------------
   lab list          see the scenarios
   lab start 1       begin scenario 1 (wipes the cluster first)
+  lab next          random round-robin of the scenarios
   lab hint 1 1      first hint      |   lab check 1   am I done?
   lab reset         clean slate
 

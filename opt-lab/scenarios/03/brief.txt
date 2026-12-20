@@ -1,5 +1,3 @@
-catalog-api is deployed. The pod shows Running and Ready, logs look healthy,
-but nothing can reach it through its Service.
-
-Goal: make the catalog-api Service actually deliver traffic to the pod.
-Done when: curl through the catalog-api Service returns "ok":true.
+/var/lib/lab-extra/status is owned by root. Your user can read it but cannot
+change it without sudo. Write the single word unlocked into that file.
+Done when: /var/lib/lab-extra/status contains unlocked.

@@ -1,0 +1,1 @@
+Point startupProbe at httpGet path /health port 3000, apply, lab check 41

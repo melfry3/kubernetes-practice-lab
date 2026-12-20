@@ -1,6 +1,1 @@
-Fix the value to http://inventory/items (Service "inventory", port 80):
-  kubectl edit configmap pricing-config      (or edit k8s/configmap.yaml and kubectl apply -f k8s/configmap.yaml)
-Pods read env vars only when they start, so changing a ConfigMap doesn't change running pods:
-  kubectl rollout restart deploy/pricing-api
-  kubectl get pods -w
-Then curl the pricing-api Service and run lab check 14.
+docker rm -f docker-run 2>/dev/null; docker run -d --name docker-run -p 3000:3000 docker-run:1.0 && lab check 14

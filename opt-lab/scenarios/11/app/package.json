@@ -1,5 +1,5 @@
 {
-  "name": "payments-api",
+  "name": "notes-svc",
   "version": "1.0.0",
   "private": true,
   "main": "server.js",

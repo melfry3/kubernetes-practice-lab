@@ -1,0 +1,4 @@
+CATEGORY="Kubernetes"
+TITLE="Init container never finishes"
+LEVEL="Practice"
+MINUTES="15"

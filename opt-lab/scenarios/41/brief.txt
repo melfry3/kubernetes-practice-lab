@@ -1,0 +1,3 @@
+boot-api never becomes Ready. The container starts, then Kubernetes keeps
+restarting it. Read the probe failures in Events.
+Done when: the pod is Ready with 0 restarts and curl through the Service returns "ok":true.

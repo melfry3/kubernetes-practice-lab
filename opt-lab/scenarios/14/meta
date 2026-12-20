@@ -1,3 +1,4 @@
-TITLE="Malformed URL in the config"
+CATEGORY="Docker"
+TITLE="Run a container and publish the port"
 LEVEL="Practice"
-MINUTES="15"
+MINUTES="10"

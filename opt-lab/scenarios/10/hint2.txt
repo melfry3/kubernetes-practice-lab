@@ -1,1 +1,1 @@
-EACCES = permission denied. The image's USER is 'node', but WORKDIR /app and everything copied in is owned by root. The app wants to create /app/data. Who can write there?
+APP_MODE=lab node server.js sets the variable for that one command. npm install first if express is missing.

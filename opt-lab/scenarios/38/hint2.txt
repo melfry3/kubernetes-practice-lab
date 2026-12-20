@@ -1,0 +1,1 @@
+The app wants /etc/settings/app.json. The volumeMount path must match what the code reads.

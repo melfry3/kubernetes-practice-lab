@@ -1,0 +1,1 @@
+There are 3 planted faults plus the step K3s always needs after a docker build. Areas: how the pod gets its image, what the container needs before node can start, and Service ports.

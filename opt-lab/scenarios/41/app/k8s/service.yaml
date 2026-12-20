@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: boot-api
+spec:
+  type: ClusterIP
+  selector:
+    app: boot-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

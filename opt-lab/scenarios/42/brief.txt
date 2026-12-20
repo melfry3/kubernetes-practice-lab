@@ -1,0 +1,5 @@
+TIMED: 30 minutes. Treat it like the interview: narrate what you're checking.
+~/app has notes-api: code, Dockerfile, manifests. Nothing is built or deployed.
+Build it, deploy it to K3s, and make it serve through its Service. Several things
+are wrong; fix them one at a time.
+Done when: Ready with 0 restarts and curl through the notes-api Service returns "ok":true.
