@@ -130,7 +130,7 @@ tree --version</pre></li>
 <td class="l">
 <h3>Traps, labs 7&ndash;11</h3>
 <ul>
-<li><b>7 Runaway process:</b> find <code>lab-hog</code> with <code>pgrep -a lab-hog</code>, then <code>kill</code> that PID. Do not reboot. Confirm with <code>pgrep</code>.</li>
+<li><b>7 Runaway process:</b> find <code>lab-hog</code> with <code>ps aux | grep lab-hog</code> or <code>pgrep -af lab-hog</code>, then <code>kill</code> that PID. Do not reboot. Confirm with <code>pgrep -af lab-hog</code>.</li>
 <li><b>8 Port in use:</b> <code>ss -lntp | grep 8080</code> shows the blocker PID. Kill it, then start the real app and leave it running:
 <pre>cd ~/app
 npm install --omit=dev

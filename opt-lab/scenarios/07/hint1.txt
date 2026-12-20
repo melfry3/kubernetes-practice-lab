@@ -1,1 +1,1 @@
-ps aux | grep lab-hog    or    pgrep -a lab-hog
+ps aux | grep lab-hog    or    pgrep -af lab-hog

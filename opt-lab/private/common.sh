@@ -2,14 +2,51 @@
 pass() { echo "  [PASS] $*"; }
 fail() { echo "  [FAIL] $*"; FAILED=1; }
 
+restore_home_caches() { # home user
+  local home="$1" u="$2" p
+  [ -n "$home" ] && [ -n "$u" ] && [ "$u" != root ] || return 0
+  # Setup runs as root with HOME set to the practice home. npm and similar
+  # tools can leave root-owned cache files that later break candidate commands.
+  for p in "$home/.npm" "$home/.cache" "$home/.npmrc"; do
+    [ -e "$p" ] || continue
+    chown -R "$u:$u" "$p"
+  done
+}
+
+start_bg_as_user() { # user cmd...  -> prints the real child pid
+  local u="$1"; shift
+  sudo -u "$u" bash -c '
+    "$@" >/dev/null 2>&1 &
+    echo $!
+  ' bash "$@"
+}
+
 lab_cleanup_host() { # home user
   local home="$1" u="$2"
   # leftover processes started by Linux scenarios
   pkill -f '/var/lib/lab-extra/' >/dev/null 2>&1 || true
   pkill -f 'lab-hog' >/dev/null 2>&1 || true
+  pkill -x lab-hog >/dev/null 2>&1 || true
   pkill -f 'lab-port-blocker' >/dev/null 2>&1 || true
   if [ -n "$home" ]; then
     pkill -f "$home/app/" >/dev/null 2>&1 || true
+    # lab 9 leaves "sleep 3600" whose argv does not include the app path
+    if [ -f "$home/app/run.pid" ]; then
+      pid=$(cat "$home/app/run.pid" 2>/dev/null || true)
+      [ -n "$pid" ] && kill "$pid" >/dev/null 2>&1 || true
+    fi
+    # npm/node started from ~/app often have argv without the app path.
+    # Kill anything still using that directory before reset deletes it.
+    local pid cwd
+    for pid in /proc/[0-9]*; do
+      pid=${pid#/proc/}
+      cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null || true)
+      case "$cwd" in
+        "$home/app"|"$home/app"/*)
+          kill "$pid" >/dev/null 2>&1 || true
+          ;;
+      esac
+    done
   fi
   # node servers left listening by Linux/Docker host scenarios
   for port in 3000 8080; do
@@ -68,6 +105,7 @@ do_reset() {
   docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -vE '^node:20-alpine$|<none>' | xargs -r docker rmi -f >/dev/null 2>&1
   docker image prune -f >/dev/null 2>&1
   lab_cleanup_host "$home" "$user"
+  restore_home_caches "$home" "$user"
   rm -rf "$home/app"
   # always give the user a working kubeconfig back
   if [ -n "$user" ] && [ "$user" != root ]; then

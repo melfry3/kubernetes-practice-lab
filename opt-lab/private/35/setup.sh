@@ -28,5 +28,5 @@ for i in $(seq 1 40); do
   [ "$phase" = Succeeded ] && break
   sleep 2
 done
-kubectl delete pod notes-seed --ignore-not-found --wait=false >/dev/null 2>&1 || true
+kubectl delete pod notes-seed --ignore-not-found --wait=true >/dev/null 2>&1 || true
 kubectl apply -f "$APP/k8s/deployment.yaml" -f "$APP/k8s/service.yaml" >/dev/null

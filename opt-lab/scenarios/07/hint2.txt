@@ -1,1 +1,1 @@
-kill PID sends SIGTERM. kill -9 is the last resort. Confirm with pgrep.
+kill PID sends SIGTERM. kill -9 is the last resort. Confirm with ps aux | grep lab-hog or pgrep -af lab-hog.

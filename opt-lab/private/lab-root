@@ -28,10 +28,12 @@ do_start() {
     ( cd "$APP" && APP="$APP" HOME="$home" USER="$user" bash $LAB/private/$n/setup.sh ) || { echo "Setup step failed - tell Casey."; }
   fi
   chown -R "$user:$user" "$home/app"
+  restore_home_caches "$home" "$user"
   # Optional ownership/permission trap after the recursive chown.
   if [ -f $LAB/private/$n/fixup.sh ]; then
     ( cd "$APP" && APP="$APP" HOME="$home" USER="$user" bash $LAB/private/$n/fixup.sh ) || { echo "Setup step failed - tell Casey."; }
   fi
+  restore_home_caches "$home" "$user"
   echo "$n $(date +%s)" > $STATE/current
   echo
   echo "=================================================================="

@@ -1,6 +1,12 @@
 set -u
-# install deps so the unit can start once the path is fixed
-( cd "$APP" && npm install --omit=dev >/dev/null )
+# install deps so the unit can start once the path is fixed.
+# Run npm as the practice user: setup itself is root, and HOME is the
+# practice home, so a root npm install would leave ~/.npm root-owned.
+if [ -n "${USER:-}" ] && [ "$USER" != root ]; then
+  sudo -u "$USER" -H bash -lc "cd '$APP' && npm install --omit=dev" >/dev/null
+else
+  ( cd "$APP" && npm install --omit=dev >/dev/null )
+fi
 UNIT=/etc/systemd/system/lab-notes.service
 HOME_DIR=$(dirname "$APP")
 cat > "$UNIT" <<EOF
