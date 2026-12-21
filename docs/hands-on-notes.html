@@ -1,0 +1,416 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hands-on notes: Linux, Docker, and Kubernetes</title>
+<style>
+@page{size:Letter portrait;margin:10mm 11mm;@bottom-center{content:counter(page);font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.32;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:14pt;margin:0 0 1.5mm}
+.sub{font-size:10pt;margin:0 0 2.5mm}
+h2{font-size:11.5pt;margin:3.2mm 0 1mm;padding-bottom:0.4mm;border-bottom:0.7pt solid #000;page-break-after:avoid}
+h3{font-size:10.5pt;margin:1.8mm 0 0.6mm;page-break-after:avoid}
+table.cols{width:100%;border-collapse:collapse;margin:0 0 1.4mm}
+table.cols>tbody>tr>td{width:50%;vertical-align:top;border:0;padding:0}
+table.cols>tbody>tr>td.l{padding-right:4mm}
+table.cols>tbody>tr>td.r{padding-left:4mm;border-left:0.3pt solid #888}
+pre{font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:9pt;line-height:1.28;margin:0.7mm 0 1.1mm;padding:1.1mm 1.6mm;background:#f2f2f2;border:0.3pt solid #bbb;white-space:pre-wrap;overflow-wrap:break-word;page-break-inside:avoid}
+code{font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:9.4pt;overflow-wrap:break-word}
+ul{margin:0.4mm 0 1.1mm 4.6mm;padding:0}
+li{margin:0.4mm 0}
+li.keep{page-break-inside:avoid}
+p{margin:0.6mm 0}
+table.st,table.cat{border-collapse:collapse;width:100%;margin:0.8mm 0 1.4mm;font-size:9.6pt}
+table.st th,table.st td,table.cat th,table.cat td{border:0.4pt solid #666;padding:0.7mm 1.2mm;vertical-align:top;text-align:left}
+table.st th,table.cat th{background:#e6e6e6}
+table.cat td.n,table.st td.s{white-space:nowrap}
+.keep{page-break-inside:avoid}
+.finish{border:1pt solid #000;padding:1.4mm 2mm;margin:2mm 0;page-break-inside:avoid}
+.finish h2{margin-top:0}
+.note{font-size:10pt}
+</style></head><body>
+<h1>Linux, Docker, and Kubernetes: hands-on notes (Mon Dec 21, 2026)</h1>
+<p class="sub">SSH to a Linux host &rarr; Linux and Docker basics &rarr; build the Node.js app into an image &rarr; deploy to Kubernetes (K3s/containerd) &rarr; answer through the Service. General commands and reference; the per-lab walkthroughs and traps are in the separate lab walkthrough and traps document. Lab catalog: 43 scenarios. Use <code>lab list</code> and <code>lab next</code>. <b>Rules:</b> Google, official docs and Google's AI search results are allowed; ChatGPT, Copilot, Claude and other AI tools are not. Narrate out loud. Read errors from the top. One change at a time, then re-check.</p>
+
+<h2>1. Lab commands and catalog</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<pre>lab list
+lab start N
+lab next
+lab next linux
+lab next docker
+lab next kubernetes
+lab brief
+lab hint N 1
+lab check N
+lab status
+lab reset</pre>
+<p class="note"><code>lab list</code> shows all 43 scenarios with a category. <code>lab start N</code> wipes the machine, then sets up that scenario. <code>lab next</code> starts the next scenario in a random round-robin. A category argument limits the round. <code>lab brief</code> reprints the task. <code>lab hint N 1</code> then 2 then 3. <code>lab check N</code> reports PASS or NOT YET. <code>lab status</code> shows the current scenario, time, and round progress. <code>lab reset</code> is a clean slate and keeps round progress.</p>
+<p class="note"><code>lab next</code> does not repeat a scenario until every scenario in that round has come up once. Then a new shuffled round begins. <code>lab start N</code> and <code>lab reset</code> do not change the round. Progress lives in <code>/var/lib/lab</code> and survives logout.</p>
+</td>
+<td class="r">
+<table class="cat">
+<tr><th>#</th><th>Category</th><th>What you practice</th></tr>
+<tr><td class="n">1&ndash;11</td><td>Linux</td><td>SSH keys, files, sudo, PATH, packages, processes, ports, logs, env, systemd</td></tr>
+<tr><td class="n">12&ndash;19</td><td>Docker</td><td>Build, run with <code>-p</code>, tag, save, Dockerfile, rebuild, logs, npm</td></tr>
+<tr><td class="n">20&ndash;41</td><td>Kubernetes</td><td>Kubeconfig, build, import, deploy, Service, probes, config, later cluster objects</td></tr>
+<tr><td class="n">42&ndash;43</td><td>Kubernetes</td><td>Timed combined rehearsals: 30 min, then 60 min</td></tr>
+</table>
+<p class="note">If you already did the original Kubernetes labs: old 1&ndash;12 are now 21&ndash;32, old 13 is now 20, old 14 is now 33, old 15 is now 42, old 16 is now 43. If you already used the previous 43-scenario catalog: Docker 12 is now 16, Docker 13&ndash;16 are now 12&ndash;15, Kubernetes 20&ndash;31 are now 21&ndash;32, and Kubernetes 32 is now 20. Linux and Docker scenarios do not use the cluster. Kubernetes scenarios 21, 26, 42, and 43 leave the image build to you.</p>
+</td>
+</tr></tbody></table>
+
+<div class="keep">
+<h2>2. Connect (Windows SSH key)</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<pre>ssh -i .\lab_key &lt;user&gt;@&lt;host&gt;</pre>
+<p>If OpenSSH says "UNPROTECTED PRIVATE KEY FILE" or "bad permissions", run in PowerShell from the folder holding the key:</p>
+<pre>icacls .\lab_key /inheritance:r
+icacls .\lab_key /grant:r "$($env:USERNAME):(R)"
+ssh -i .\lab_key &lt;user&gt;@&lt;host&gt;</pre>
+</td>
+<td class="r">
+<ul>
+<li>Lab VM: <code>ssh -i C:\Labs\k8s-lab\keys\lab_key candidate@192.168.77.10</code></li>
+<li>If SSH says the remote host identification changed, run <code>ssh-keygen -R 192.168.77.10</code> and retry.</li>
+<li>On the host, <code>~/app/README.md</code> or <code>lab brief</code> defines "done". Restate it aloud.</li>
+</ul>
+</td>
+</tr></tbody></table>
+</div>
+<table class="cols"><tbody><tr>
+<td class="l">
+<h2>3. Linux and SSH (labs 1&ndash;11)</h2>
+<h3>Commands you will actually type</h3>
+<pre>pwd
+ls -la
+ls -ld DIR FILE
+cd ~/app
+cat FILE
+less FILE
+nano FILE
+grep -n WORD FILE
+grep -R WORD ~/app
+find ~/app -name 'service.conf'
+sudo COMMAND
+echo $PATH
+command -v NAME
+ps aux | grep NAME
+pgrep -a NAME
+kill PID
+ss -lntp
+curl http://127.0.0.1:PORT</pre>
+<p><code>less</code>: <code>q</code> quits, <code>/word</code> searches. <code>nano</code>: Ctrl+O saves, Ctrl+X exits. <code>kill</code> sends SIGTERM; <code>kill -9</code> is last resort. <code>ss -lntp</code> shows listening ports and PIDs.</p>
+<p><b>Modes:</b> <code>ls -l</code> shows owner and <code>rwx</code>. <code>chmod 700</code> is <code>drwx------</code>. <code>chmod 600</code> is <code>-rw-------</code>. <code>chmod +x</code> makes a script runnable.</p>
+</td>
+<td class="r">
+<h2>4. Docker (labs 12&ndash;19)</h2>
+<h3>Build, run, inspect</h3>
+<pre>cd ~/app
+docker build -t NAME:1.0 .
+docker images | grep NAME
+docker run -d -p 3000:3000 NAME:1.0
+curl localhost:3000
+docker ps -a
+docker logs NAME
+docker rm -f NAME
+docker tag NAME:build NAME:1.0
+docker save -o image.tar NAME:1.0
+docker load -i image.tar</pre>
+<p>The trailing dot on <code>docker build</code> is this folder. Host port comes first: <code>-p 3000:3000</code> maps host 3000 to container 3000. A container can be Up and still publish nothing if <code>-p</code> is missing. <code>docker tag</code> adds another name for the same image id. <code>docker save</code> is the same idea as exporting an image before a K3s import.</p>
+<p>A Dockerfile or code change does nothing until you rebuild. If that tag was already used, pick a new one (1.1, 1.2...).</p>
+</td>
+</tr></tbody></table>
+
+<div class="keep">
+<h2>5. First minutes on a Kubernetes host</h2>
+<ul>
+<li><code>cat README.md</code>: it defines "done". Restate it aloud.</li>
+<li>Ask: "Is this K3s? Is Docker on this host? Which namespace? Anything off-limits?"</li>
+<li>Read before changing: <code>cat server.js</code> (PORT, listen address), <code>cat Dockerfile</code>, <code>cat k8s/deployment.yaml</code>, <code>cat k8s/service.yaml</code>. Also list <code>k8s/</code> for ConfigMap, Secret, Ingress, PVC, or Job files.</li>
+<li><code>ls -la</code> shows hidden files such as <code>.dockerignore</code>.</li>
+<li>No Docker? The host may use <code>nerdctl</code>, <code>podman</code> or <code>buildah</code>. Build syntax is nearly the same, and the import step still applies.</li>
+<li>YAML: indentation is spaces, never tabs.</li>
+<li>After <code>lab start</code> on Kubernetes scenarios that pre-build the image, confirm it is in K3s: <code>grep -n image ~/app/k8s/*.yaml</code> and <code>sudo k3s crictl images</code>.</li>
+</ul>
+</div>
+
+<div class="keep">
+<h2>6. Build, test locally, import into K3s</h2>
+<pre>docker build -t app:1.0 .
+docker images | grep app
+docker run --rm -d -p 3000:3000 --name test1 app:1.0
+curl localhost:3000
+docker rm -f test1
+docker save app:1.0 | sudo k3s ctr images import -
+sudo k3s crictl images | grep app</pre>
+<p><code>curl localhost:3000</code> checks whether the image itself is OK. <code>crictl</code> empty means the image is not in containerd. Changed code or Dockerfile? Rebuild with a <b>new tag</b> (1.1, 1.2...), import it, and update <code>image:</code> in the manifest.</p>
+</div>
+
+<h2>7. Deploy and inspect</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<pre>kubectl apply -f k8s/
+kubectl get pods
+kubectl get pods,svc,endpoints
+kubectl describe pod &lt;pod&gt;
+kubectl describe pod -l app=&lt;label&gt;
+kubectl logs &lt;pod&gt;
+kubectl logs &lt;pod&gt; --previous
+kubectl logs deploy/&lt;name&gt;
+kubectl logs &lt;pod&gt; -c &lt;container&gt;
+kubectl logs job/&lt;name&gt;
+kubectl get events --sort-by=.lastTimestamp
+kubectl exec -it &lt;pod&gt; -- sh
+kubectl get pods -w
+kubectl get pods -A
+kubectl -n &lt;ns&gt; get all
+kubectl get pods --show-labels
+kubectl get svc &lt;name&gt; -o wide</pre>
+<p><code>kubectl get pods</code>: read STATUS and RESTARTS, then repeat after 10&ndash;20 s. <code>describe</code> shows Events at the bottom. <code>exec</code>: type <code>exit</code> to leave. <code>get pods -w</code>: Ctrl+C stops the watch. <code>--show-labels</code> is the LABELS column. <code>svc -o wide</code> is the SELECTOR column.</p>
+</td>
+<td class="r">
+<pre>kubectl get deploy &lt;name&gt; -o yaml
+kubectl get deploy &lt;name&gt; -o yaml | grep -i pull
+kubectl get deploy,pvc,ingress,job
+kubectl describe node
+kubectl rollout restart deploy/&lt;name&gt;
+kubectl scale deploy/&lt;name&gt; --replicas=1
+kubectl delete pod -l app=&lt;label&gt;
+kubectl delete job &lt;name&gt;
+kubectl get ingress &lt;name&gt; -o yaml
+kubectl get configmap &lt;name&gt; -o yaml
+kubectl get secret &lt;name&gt; -o yaml</pre>
+<p><code>kubectl delete pod -l app=&lt;label&gt;</code> retries now and skips the back-off wait. A failed Job does not rerun in place; delete it, then apply again.</p>
+<p><b>Reload a Deployment / restart a pod:</b> <code>kubectl rollout restart deploy/&lt;name&gt;</code> recreates the pods so they pick up a changed ConfigMap, Secret, or image. <code>kubectl delete pod -l app=&lt;label&gt;</code> starts a replacement now and skips the CrashLoopBackOff wait.</p>
+</td>
+</tr></tbody></table>
+
+<div class="keep">
+<h2>8. Troubleshooting loop (say each step aloud)</h2>
+<pre>cat README.md
+kubectl get pods -A
+kubectl get pods
+kubectl describe pod &lt;pod-name&gt;
+kubectl logs &lt;pod-name&gt;
+kubectl logs &lt;pod-name&gt; --previous
+kubectl get events --sort-by=.lastTimestamp
+kubectl get svc,endpoints
+kubectl exec -it &lt;pod-name&gt; -- sh
+curl http://&lt;CLUSTER-IP&gt;:&lt;PORT&gt;</pre>
+<p>1. What does "done" mean? 2. What is running anywhere, including STATUS and RESTARTS? 3. Read Events from the top down. 4. What did the app print, including before its last crash? 5. Does the Service have endpoints? 6. Look inside. 7. Prove it through the Service.</p>
+<p>After <b>every</b> change: apply it, rerun <code>kubectl get pods</code>, and see what changed. Linux and Docker labs use the same habit with <code>cat</code>, the log, then the process or container.</p>
+</div>
+
+<h2>9. STATUS you see</h2>
+<table class="st">
+<tr><th>STATUS</th><th>Usually means</th><th>Look at</th></tr>
+<tr><td>ErrImagePull / ImagePullBackOff</td><td>Cluster can't find or pull the image</td><td>describe Events; <code>sudo k3s crictl images</code>; tag; imagePullPolicy</td></tr>
+<tr><td>CrashLoopBackOff</td><td>App starts then exits</td><td><code>kubectl logs --previous</code></td></tr>
+<tr><td>CreateContainerConfigError</td><td>Referenced ConfigMap/Secret (or key) missing</td><td>describe Events</td></tr>
+<tr><td>Running but READY 0/1</td><td>Readiness probe failing</td><td>describe Events ("Readiness probe failed")</td></tr>
+<tr><td>Running, RESTARTS climbing</td><td>Liveness or startup probe failing, or OOMKilled</td><td>describe: Last State / Reason; Events</td></tr>
+<tr><td>Pending</td><td>Can't schedule (CPU or memory request too large, missing namespace or volume)</td><td>describe Events; <code>kubectl describe node</code></td></tr>
+<tr><td>Init:0/1 or Init:Error</td><td>Init container still running or failing; app container has not started</td><td><code>kubectl logs &lt;pod&gt; -c &lt;init&gt;</code>; describe</td></tr>
+<tr><td>No pods, Deployment 0/0</td><td><code>replicas: 0</code>, or objects are in another namespace</td><td><code>kubectl get deploy</code>; <code>kubectl get pods -A</code></td></tr>
+<tr><td>Job 0/1 Completions</td><td>Job command failed or never succeeded</td><td><code>kubectl logs job/&lt;name&gt;</code>; describe job</td></tr>
+<tr><td>All Ready but curl fails</td><td>Service selector or targetPort, app bound to 127.0.0.1, or ConfigMap file at the wrong path</td><td><code>kubectl get endpoints</code>; <code>kubectl logs</code>; <code>kubectl exec -- ls</code></td></tr>
+</table>
+
+<div class="keep">
+<h2>10. The three ports</h2>
+<ul>
+<li>Service <code>port</code>: the front-end port you curl (e.g. 80).</li>
+<li><code>targetPort</code>: where the Service forwards; must be the port the app really listens on (e.g. 3000).</li>
+<li><code>containerPort</code>: in the Deployment, mostly documentation.</li>
+</ul>
+</div>
+
+<div class="finish">
+<h2>11. Finish line: curl through the Service</h2>
+<pre>kubectl get svc &lt;name&gt;
+curl http://&lt;CLUSTER-IP&gt;:&lt;PORT&gt;/
+kubectl get endpoints &lt;name&gt;</pre>
+<p><code>kubectl get endpoints</code> shows <code>&lt;pod-ip&gt;:&lt;targetPort&gt;</code>. Pods Running isn't done. Done is a 200 through the Service. Say what it returned. For Ingress, also prove the Host header through the controller. For Linux and Docker labs, done is whatever the brief's curl or command check says.</p>
+</div>
+
+<h2>12. Sample files</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<p><b>Dockerfile</b> (known good)</p>
+<pre>FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]</pre>
+<p><b>.dockerignore</b> (same folder as the Dockerfile)</p>
+<pre>node_modules
+npm-debug.log
+.git</pre>
+<p><code>COPY package*.json ./</code> copies <code>package.json</code> and <code>package-lock.json</code> if it exists. <code>COPY . .</code> copies the build folder into WORKDIR, including a local <code>node_modules</code> unless <code>.dockerignore</code> excludes it. A Dockerfile change does nothing until you rebuild. Use a new tag if that tag was already imported.</p>
+<p><b>ConfigMap</b></p>
+<pre>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: greeting-config
+data:
+  GREETING: "Hello from the greeting ConfigMap"</pre>
+<p>Load it in the container, level with <code>image:</code>:</p>
+<pre>envFrom:
+  - configMapRef:
+      name: greeting-config</pre>
+</td>
+<td class="r">
+<p><b>Deployment</b></p>
+<pre>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-api
+  labels:
+    app: hello-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-api
+  template:
+    metadata:
+      labels:
+        app: hello-api
+    spec:
+      containers:
+        - name: hello-api
+          image: hello-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"</pre>
+<p><code>selector.matchLabels</code> must match <code>template.metadata.labels</code>. For a named namespace, add <code>namespace: billing</code> under <code>metadata:</code>.</p>
+
+<p><b>Service</b></p>
+<pre>apiVersion: v1
+kind: Service
+metadata:
+  name: hello-api
+spec:
+  type: ClusterIP
+  selector:
+    app: hello-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000</pre>
+<p><code>selector</code> must match the pod label <code>app:</code>. <code>port</code> is what you curl. <code>targetPort</code> is the port the app listens on.</p>
+</td>
+</tr></tbody></table>
+
+<table class="cols"><tbody><tr>
+<td class="l">
+<p><b>Secret</b></p>
+<pre>apiVersion: v1
+kind: Secret
+metadata:
+  name: payments-secrets
+type: Opaque
+stringData:
+  api_key: "lab-not-a-real-key-123456"</pre>
+<p>One key, inside the container. The <code>key:</code> must match the Secret exactly (<code>api_key</code>, not <code>api-key</code>):</p>
+<pre>env:
+  - name: API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: payments-secrets
+        key: api_key</pre>
+
+<p><b>ConfigMap as a file</b> (volume, not env)</p>
+<pre>volumes:
+  - name: settings
+    configMap:
+      name: settings-config
+# inside the container:
+volumeMounts:
+  - name: settings
+    mountPath: /etc/settings</pre>
+<p>The app must read the file from that mount path.</p>
+
+<p><b>Probes</b> (inside the container, level with <code>ports:</code>). Paths must exist, here <code>/health</code> on 3000:</p>
+<pre>startupProbe:
+  httpGet:
+    path: /health
+    port: 3000
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 3000
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 3000</pre>
+</td>
+<td class="r">
+<p><b>PVC and mount</b></p>
+<pre>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notes-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+# in the pod spec:
+volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: notes-data
+# in the container:
+volumeMounts:
+  - name: data
+    mountPath: /data</pre>
+
+<p><b>Ingress</b></p>
+<pre>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop-api
+spec:
+  rules:
+    - host: shop.k8s-lab.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop-api
+                port:
+                  number: 80</pre>
+
+<p><b>Job</b></p>
+<pre>apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-job
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: seed-job:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "seed.js"]</pre>
+</td>
+</tr></tbody></table>
+
+</body></html>
