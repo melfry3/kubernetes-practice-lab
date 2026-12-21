@@ -110,6 +110,7 @@ curl http://127.0.0.1:PORT</pre>
 docker build -t NAME:1.0 .
 docker images | grep NAME
 docker run -d -p 3000:3000 NAME:1.0
+docker run -d -p 3000:3000 -e API_TOKEN=lab-token NAME:1.0
 curl localhost:3000
 docker ps -a
 docker logs NAME
@@ -117,7 +118,7 @@ docker rm -f NAME
 docker tag NAME:build NAME:1.0
 docker save -o image.tar NAME:1.0
 docker load -i image.tar</pre>
-<p>The trailing dot on <code>docker build</code> is this folder. Host port comes first: <code>-p 3000:3000</code> maps host 3000 to container 3000. A container can be Up and still publish nothing if <code>-p</code> is missing. <code>docker tag</code> adds another name for the same image id. <code>docker save</code> is the same idea as exporting an image before a K3s import.</p>
+<p>The trailing dot on <code>docker build</code> is this folder. Host port comes first: <code>-p 3000:3000</code> maps host 3000 to container 3000. A container can be Up and still publish nothing if <code>-p</code> is missing. Pass a variable at start with <code>-e</code> or <code>--env</code>, not <code>--e</code>. The value goes after <code>=</code>: <code>-e API_TOKEN=lab-token</code>. <code>docker tag</code> adds another name for the same image id. <code>docker save</code> is the same idea as exporting an image before a K3s import.</p>
 <p>A Dockerfile or code change does nothing until you rebuild. If that tag was already used, pick a new one (1.1, 1.2...).</p>
 </td>
 </tr></tbody></table>
@@ -249,6 +250,20 @@ CMD ["node", "server.js"]</pre>
 <pre>node_modules
 npm-debug.log
 .git</pre>
+<p><b>package.json</b> (known good)</p>
+<pre>{
+  "name": "docker-build",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}</pre>
+<p>Dependencies belong under <code>"dependencies"</code>. An empty <code>"dependencies"</code> block means <code>npm install</code> installs nothing.</p>
 <p><code>COPY package*.json ./</code> copies <code>package.json</code> and <code>package-lock.json</code> if it exists. <code>COPY . .</code> copies the build folder into WORKDIR, including a local <code>node_modules</code> unless <code>.dockerignore</code> excludes it. A Dockerfile change does nothing until you rebuild. Use a new tag if that tag was already imported.</p>
 <p><b>ConfigMap</b></p>
 <pre>apiVersion: v1
