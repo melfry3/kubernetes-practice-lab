@@ -134,6 +134,7 @@ docker load -i image.tar</pre>
 <li>YAML: indentation is spaces, never tabs.</li>
 <li>After <code>lab start</code> on Kubernetes scenarios that pre-build the image, confirm it is in K3s: <code>grep -n image ~/app/k8s/*.yaml</code> and <code>sudo k3s crictl images</code>.</li>
 </ul>
+<p class="note"><b>Kubeconfig (lab 20):</b> <code>echo $KUBECONFIG</code> shows which kubeconfig file kubectl is using. The variable name is <code>KUBECONFIG</code>, all caps. On this lab, the login shell sets <code>KUBECONFIG</code> to <code>~/.kube/config</code>. If that file is missing, kubectl falls back to <code>http://localhost:8080</code> and reports connection refused. That error does not name <code>k3s.yaml</code>. K3s writes its admin kubeconfig to <code>/etc/rancher/k3s/k3s.yaml</code>. Check it with <code>ls -l /etc/rancher/k3s/</code>. If that file is owned by root and only root can read it, <code>sudo kubectl</code> can work while <code>kubectl</code> as your user cannot. Your user needs a readable kubeconfig.</p>
 </div>
 
 <div class="keep">
