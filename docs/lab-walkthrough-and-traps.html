@@ -1,0 +1,237 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Lab walkthrough and traps: Linux, Docker, and Kubernetes</title>
+<style>
+@page{size:Letter portrait;margin:10mm 11mm;@bottom-center{content:counter(page);font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.32;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:14pt;margin:0 0 1.5mm}
+.sub{font-size:10pt;margin:0 0 2.5mm}
+h2{font-size:11.5pt;margin:3.2mm 0 1mm;padding-bottom:0.4mm;border-bottom:0.7pt solid #000;page-break-after:avoid}
+h3{font-size:10.5pt;margin:1.8mm 0 0.6mm;page-break-after:avoid}
+table.cols{width:100%;border-collapse:collapse;margin:0 0 1.4mm}
+table.cols>tbody>tr>td{width:50%;vertical-align:top;border:0;padding:0}
+table.cols>tbody>tr>td.l{padding-right:4mm}
+table.cols>tbody>tr>td.r{padding-left:4mm;border-left:0.3pt solid #888}
+pre{font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:9pt;line-height:1.28;margin:0.7mm 0 1.1mm;padding:1.1mm 1.6mm;background:#f2f2f2;border:0.3pt solid #bbb;white-space:pre-wrap;overflow-wrap:break-word;page-break-inside:avoid}
+code{font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:9.4pt;overflow-wrap:break-word}
+ul{margin:0.4mm 0 1.1mm 4.6mm;padding:0}
+li{margin:0.4mm 0}
+li.keep{page-break-inside:avoid}
+p{margin:0.6mm 0}
+table.st,table.cat{border-collapse:collapse;width:100%;margin:0.8mm 0 1.4mm;font-size:9.6pt}
+table.st th,table.st td,table.cat th,table.cat td{border:0.4pt solid #666;padding:0.7mm 1.2mm;vertical-align:top;text-align:left}
+table.st th,table.cat th{background:#e6e6e6}
+table.cat td.n,table.st td.s{white-space:nowrap}
+.keep{page-break-inside:avoid}
+.finish{border:1pt solid #000;padding:1.4mm 2mm;margin:2mm 0;page-break-inside:avoid}
+.finish h2{margin-top:0}
+.note{font-size:10pt}
+</style></head><body>
+<h1>Linux, Docker, and Kubernetes: lab walkthrough and traps (Mon Dec 21, 2026)</h1>
+<p class="sub">Per-lab walkthroughs and traps, numbered to match the current 43-scenario catalog (<code>lab list</code>). General commands and reference are in the separate hands-on notes.</p>
+
+<h2>Catalog (current numbering)</h2>
+<table class="cols"><tbody><tr>
+<td class="l"><table class="cat">
+<tr><th>#</th><th>Category</th><th>Scenario</th></tr>
+<tr><td class="n">1</td><td>Linux</td><td>SSH practice: key file permissions</td></tr>
+<tr><td class="n">2</td><td>Linux</td><td>Find and edit a nested config file</td></tr>
+<tr><td class="n">3</td><td>Linux</td><td>sudo: write a root-owned file</td></tr>
+<tr><td class="n">4</td><td>Linux</td><td>File permissions and ownership</td></tr>
+<tr><td class="n">5</td><td>Linux</td><td>PATH: command not found</td></tr>
+<tr><td class="n">6</td><td>Linux</td><td>Install a missing package</td></tr>
+<tr><td class="n">7</td><td>Linux</td><td>Find and stop a runaway process</td></tr>
+<tr><td class="n">8</td><td>Linux</td><td>Port already in use</td></tr>
+<tr><td class="n">9</td><td>Linux</td><td>Read the log and fix the config</td></tr>
+<tr><td class="n">10</td><td>Linux</td><td>Environment variables</td></tr>
+<tr><td class="n">11</td><td>Linux</td><td>systemd service will not start</td></tr>
+<tr><td class="n">12</td><td>Docker</td><td>Build the image</td></tr>
+<tr><td class="n">13</td><td>Docker</td><td>Run a container and publish the port</td></tr>
+<tr><td class="n">14</td><td>Docker</td><td>Tag an existing image</td></tr>
+<tr><td class="n">15</td><td>Docker</td><td>Save an image to a tar file</td></tr>
+<tr><td class="n">16</td><td>Docker</td><td>Read and fix a Dockerfile</td></tr>
+<tr><td class="n">17</td><td>Docker</td><td>Rebuild after a code change</td></tr>
+<tr><td class="n">18</td><td>Docker</td><td>Container logs: missing environment</td></tr>
+<tr><td class="n">19</td><td>Docker</td><td>npm dependencies missing from package.json</td></tr>
+<tr><td class="n">20</td><td>Kubernetes</td><td>kubectl can't reach the cluster</td></tr>
+<tr><td class="n">21</td><td>Kubernetes</td><td>First deploy: build, import, run</td></tr>
+<tr><td class="n">22</td><td>Kubernetes</td><td>The :latest trap (ErrImagePull)</td></tr>
+</table></td>
+<td class="r"><table class="cat">
+<tr><th>#</th><th>Category</th><th>Scenario</th></tr>
+<tr><td class="n">23</td><td>Kubernetes</td><td>The Service that goes nowhere</td></tr>
+<tr><td class="n">24</td><td>Kubernetes</td><td>Listening on the wrong address</td></tr>
+<tr><td class="n">25</td><td>Kubernetes</td><td>CrashLoopBackOff: missing config</td></tr>
+<tr><td class="n">26</td><td>Kubernetes</td><td>Dockerfile from the junk drawer</td></tr>
+<tr><td class="n">27</td><td>Kubernetes</td><td>Health checks that lie</td></tr>
+<tr><td class="n">28</td><td>Kubernetes</td><td>OOMKilled</td></tr>
+<tr><td class="n">29</td><td>Kubernetes</td><td>Wrong namespace</td></tr>
+<tr><td class="n">30</td><td>Kubernetes</td><td>Non-root user, permission denied</td></tr>
+<tr><td class="n">31</td><td>Kubernetes</td><td>Secret key typo</td></tr>
+<tr><td class="n">32</td><td>Kubernetes</td><td>Two services can't talk (DNS)</td></tr>
+<tr><td class="n">33</td><td>Kubernetes</td><td>Malformed URL in the config</td></tr>
+<tr><td class="n">34</td><td>Kubernetes</td><td>Ingress host does not match</td></tr>
+<tr><td class="n">35</td><td>Kubernetes</td><td>Persistent volume not mounted</td></tr>
+<tr><td class="n">36</td><td>Kubernetes</td><td>Job never completes</td></tr>
+<tr><td class="n">37</td><td>Kubernetes</td><td>Init container never finishes</td></tr>
+<tr><td class="n">38</td><td>Kubernetes</td><td>ConfigMap file mounted at the wrong path</td></tr>
+<tr><td class="n">39</td><td>Kubernetes</td><td>Pending: CPU request too large</td></tr>
+<tr><td class="n">40</td><td>Kubernetes</td><td>Deployment scaled to zero</td></tr>
+<tr><td class="n">41</td><td>Kubernetes</td><td>Startup probe never succeeds</td></tr>
+<tr><td class="n">42</td><td>Kubernetes</td><td>Combined A: ship notes-api (timed)</td></tr>
+<tr><td class="n">43</td><td>Kubernetes</td><td>Combined B: exam rehearsal, tasks-api (60 min)</td></tr>
+</table></td>
+</tr></tbody></table>
+<p class="note">If you already did the original Kubernetes labs: old 1&ndash;12 are now 21&ndash;32, old 13 is now 20, old 14 is now 33, old 15 is now 42, old 16 is now 43. If you already used the previous 43-scenario catalog: Docker 12 is now 16, Docker 13&ndash;16 are now 12&ndash;15, Kubernetes 20&ndash;31 are now 21&ndash;32, and Kubernetes 32 is now 20. Linux and Docker scenarios do not use the cluster. Kubernetes scenarios 21, 26, 42, and 43 leave the image build to you.</p>
+
+<h2>1. Linux and SSH traps (labs 1&ndash;11)</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<h3>Traps, labs 1&ndash;6</h3>
+<ul>
+<li><b>1 SSH keys:</b> sshd ignores a key if <code>~/.ssh</code> or <code>authorized_keys</code> is writable by others. This lab uses <code>~/app/ssh-practice</code>, not your real login files.
+<pre>chmod 700 ~/app/ssh-practice/.ssh
+chmod 600 \
+  ~/app/ssh-practice/.ssh/authorized_keys</pre></li>
+<li><b>2 Nested config:</b> the file is not in the top folder. Find it, edit the existing file, and do not create a second copy. Set <code>MODE=ready</code>.</li>
+<li><b>3 sudo write:</b> a root-owned file rejects <code>echo ... &gt; file</code>. Use:
+<pre>echo unlocked | sudo tee /var/lib/lab-extra/status</pre></li>
+<li><b>4 Permissions:</b> <code>chmod +x ~/app/bin/report.sh</code>. A root-owned data file needs <code>sudo chown $USER: ~/app/data/out.txt</code> before you can write it.</li>
+<li><b>5 PATH:</b> <code>command not found</code> means the directory is not on PATH. A one-shot <code>export</code> dies with the shell. Put it in <code>~/.profile</code> for a login shell:
+<pre>echo 'export PATH="/opt/lab-extra/bin:$PATH"' &gt;&gt; ~/.profile
+bash -lc 'lab-hello'</pre>
+Do not copy the binary into <code>/usr/bin</code>.</li>
+<li><b>6 Missing package:</b> Ubuntu uses apt. Installs need root:
+<pre>sudo apt-get update
+sudo apt-get install -y tree
+tree --version</pre></li>
+</ul>
+</td>
+<td class="r">
+<h3>Traps, labs 7&ndash;11</h3>
+<ul>
+<li><b>7 Runaway process:</b> find <code>lab-hog</code> with <code>ps aux | grep lab-hog</code> or <code>pgrep -af lab-hog</code>, then <code>kill</code> that PID. Do not reboot. Confirm with <code>pgrep -af lab-hog</code>.</li>
+<li><b>8 Port in use:</b> <code>ss -lntp | grep 8080</code> shows the blocker PID. Kill it, then start the real app and leave it running:
+<pre>cd ~/app
+npm install --omit=dev
+node server.js &amp;
+curl http://127.0.0.1:8080</pre></li>
+<li><b>9 Log then config:</b> <code>cat ~/app/logs/run.log</code>. The log names the bad value. Fix <code>~/app/etc/app.conf</code> so MODE is <code>production</code>, then run <code>~/app/run.sh</code>.</li>
+</ul>
+<ul>
+<li><b>10 Environment:</b> the process needs <code>APP_MODE=lab</code>. Set it for that command:
+<pre>cd ~/app
+npm install --omit=dev
+APP_MODE=lab node server.js &amp;
+curl http://127.0.0.1:3000</pre></li>
+<li class="keep"><b>11 systemd:</b> unit files live in <code>/etc/systemd/system/</code>. Read the failure, fix <code>ExecStart</code>, then reload:
+<pre>systemctl status lab-notes
+journalctl -u lab-notes -e
+sudo cat /etc/systemd/system/lab-notes.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now lab-notes
+systemctl is-active lab-notes
+curl http://127.0.0.1:3000</pre>
+<code>ExecStart</code> must run node against the real <code>server.js</code>. After editing a unit, run <code>daemon-reload</code>. A restart alone still uses the old unit.</li>
+</ul>
+</td>
+</tr></tbody></table>
+
+<h2>2. Docker walkthrough and traps (labs 12&ndash;19)</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<h3>Labs 12&ndash;15</h3>
+<ul>
+<li><b>12 Build:</b> the Dockerfile is already correct. Run <code>docker build -t docker-build:1.0 .</code> and watch the build output. The image must exist.</li>
+<li><b>13 Publish the port:</b> the image is already built. If a leftover container holds the name or port, remove it, then run:
+<pre>docker run -d --name docker-run -p 3000:3000 docker-run:1.0</pre></li>
+<li><b>14 Tag:</b> do not rebuild unless you want to.
+<pre>docker tag docker-tag:build docker-tag:1.0</pre></li>
+<li><b>15 Save:</b>
+<pre>docker save -o ~/app/docker-save-1.0.tar docker-save:1.0</pre>
+The tar must load back as that image.</li>
+</ul>
+</td>
+<td class="r">
+<h3>Labs 16&ndash;19</h3>
+<ul>
+<li><b>16 Dockerfile:</b> read it line by line. <code>CMD</code> must start the real file (<code>server.js</code>, not <code>index.js</code>). The image also needs <code>RUN npm install --omit=dev</code> after <code>COPY package*.json ./</code>. Then build, run with <code>-p 3000:3000</code>, and curl.</li>
+<li><b>17 Rebuild:</b> source changed; the running container still has the old image. Rebuild with a <b>new tag</b>, replace the container, and publish 3000:
+<pre>docker build -t docker-rebuild:1.1 .
+docker rm -f docker-rebuild
+docker run -d -p 3000:3000 docker-rebuild:1.1</pre></li>
+<li><b>18 Logs:</b> <code>docker logs docker-logs</code> names the missing variable. Rerun with <code>-e</code>:
+<pre>docker rm -f docker-logs
+docker run -d -e API_TOKEN=lab-token \
+  -p 3000:3000 docker-logs:1.0</pre></li>
+<li><b>19 npm:</b> <code>require('express')</code> needs <code>express</code> in <code>package.json</code> dependencies. Add it, rebuild as <code>docker-npm:1.0</code>, and run on 3000.</li>
+</ul>
+<p>A Dockerfile or code change does nothing until you rebuild. If that tag was already used, pick a new one (1.1, 1.2...).</p>
+</td>
+</tr></tbody></table>
+
+<h2>3. Kubernetes traps (labs 20&ndash;43)</h2>
+<table class="cols"><tbody><tr>
+<td class="l">
+<ul>
+<li><b>Image only in Docker:</b> K3s uses containerd's own store. <code>IfNotPresent</code> doesn't help if the image isn't there. Import it, then <code>kubectl delete pod -l app=&lt;label&gt;</code>.</li>
+<li><b>:latest trap:</b> tag <code>:latest</code> or no tag, with no policy set, defaults to <code>imagePullPolicy: Always</code>. It checks the registry every time, even if containerd has the image. Fix: add <code>imagePullPolicy: IfNotPresent</code>, or pin a version tag. Changing only the tag keeps the stored Always, so delete and recreate the Deployment.</li>
+<li><b>Wrong image tag:</b> containerd may have <code>status-api:v1</code> while the manifest asks for <code>status-api:1.0</code>. Match the tag K3s actually has, or import the tag the manifest names.</li>
+<li><b>Selector mismatch:</b> the Service selector must match the pod labels exactly. ENDPOINTS <code>&lt;none&gt;</code> means no pods matched or none Ready.</li>
+<li><b>Wrong targetPort:</b> endpoints exist but curl is refused. targetPort must be the port the app listens on.</li>
+<li><b>App bound to 127.0.0.1:</b> pod Ready and endpoints present, yet curl fails. Read what the app or logs say it is listening on. Fix: under the container, same indent as <code>ports:</code>:
+<pre>env:
+  - name: HOST
+    value: "0.0.0.0"</pre>
+Then apply the Deployment.</li>
+<li><b>ConfigMap made, then loaded:</b> applying the ConfigMap only puts it in the cluster. The container still has to load it, with <code>envFrom</code> inside the container, level with <code>image:</code> and <code>ports:</code>:
+<pre>envFrom:
+  - configMapRef:
+      name: greeting-config</pre>
+Google: <code>kubernetes envFrom configMapRef deployment</code>.</li>
+</ul>
+</td>
+<td class="r">
+<ul>
+<li><b>ConfigMap/Secret changed:</b> running pods don't pick it up; run <code>kubectl rollout restart deploy/&lt;name&gt;</code>.</li>
+<li><b>Wrong namespace:</b> names only resolve inside a namespace; a Service only sees pods in its own namespace. Create the namespace first. <code>kubectl get pods -A</code>, then <code>-n &lt;ns&gt;</code>.</li>
+<li class="keep"><b>kubeconfig (lab 20):</b> kubectl "permission denied" or "connection refused localhost:8080" means a kubeconfig problem. <code>sudo k3s kubectl ...</code> works as a fallback. kubectl reads <code>~/.kube/config</code> (or <code>$KUBECONFIG</code>). K3s writes <code>/etc/rancher/k3s/k3s.yaml</code>, and only root can read it. Give your user a readable copy:
+<pre>mkdir -p ~/.kube
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+sudo chown $USER: ~/.kube/config
+chmod 600 ~/.kube/config</pre>
+If the task says kubectl must work without sudo, the fallback is not enough.</li>
+<li><b>Service DNS (lab 32):</b> inside the cluster, call another Service by its <b>name</b> and its Service <code>port</code>, not the container port. Example: <code>http://backend/items</code> if the Service is named <code>backend</code> and listens on 80. Test from inside: <code>kubectl exec deploy/frontend -- wget -qO- http://backend/items</code>.</li>
+<li><b>Ingress host (lab 34):</b> the Service can work in-cluster while Ingress still fails. The Ingress <code>host</code> must match the name you curl, and the backend Service name and port must be right. Test with the Host header against Traefik:
+<pre>kubectl get ingress,svc
+curl -H "Host: shop.k8s-lab.local" http://&lt;TRAEFIK-CLUSTER-IP&gt;/</pre></li>
+</ul>
+</td>
+</tr></tbody></table>
+<table class="cols"><tbody><tr>
+<td class="l">
+<ul>
+<li><b>PVC not mounted (lab 35):</b> a Bound claim is not enough. The Deployment needs a volume that names the claim, and a <code>volumeMount</code> at the path the app reads (here <code>/data</code>). Apply the PVC too.</li>
+<li><b>Job never completes (lab 36):</b> <code>kubectl logs job/seed-job</code>. The container command must match a file that exists in the image. A failed Job does not pick up a YAML edit; delete it, then apply again.</li>
+<li><b>Init container (lab 37):</b> the pod stays in Init until the init container succeeds. Logs: <code>kubectl logs &lt;pod&gt; -c prepare</code>. The init container's volumeMount path must be the path its command checks.</li>
+<li><b>ConfigMap file path (lab 38):</b> the app reads a file, not an env var. <code>kubectl exec deploy/settings-api -- ls /etc</code>. <code>mountPath</code> must match the directory the code opens.</li>
+</ul>
+</td>
+<td class="r">
+<ul>
+<li><b>Pending, CPU request (lab 39):</b> a request larger than the node can give never schedules. Compare <code>requests.cpu</code> with <code>kubectl describe node</code>. Lower the request (for example <code>50m</code>) and apply.</li>
+<li><b>Scaled to zero (lab 40):</b> <code>replicas: 0</code> creates no pods and no endpoints. Set <code>replicas: 1</code> and apply, or <code>kubectl scale deploy/scale-api --replicas=1</code>.</li>
+<li><b>Startup probe (lab 41):</b> Events say "Startup probe failed". Path and port must be the real health endpoint (here <code>/health</code> on 3000). Until the startup probe succeeds, readiness and liveness do not run.</li>
+<li>Two faults can stack on one object: fix one, re-test, find the next. Combined labs 42 and 43 plant several layers; work the loop after each fix.</li>
+</ul>
+</td>
+</tr></tbody></table>
+
+<div class="keep">
+<h2>4. Non-root Dockerfile variant (lab 30)</h2>
+<p><b>Non-root variant (lab 30):</b> keep <code>USER node</code>, but create and chown any folder the app writes <i>before</i> that line:</p>
+<pre>RUN mkdir -p /app/data &amp;&amp; chown -R node:node /app/data
+USER node</pre>
+</div>
+
+</body></html>
