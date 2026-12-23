@@ -1,0 +1,8 @@
+Namespace secure runs worker, backend, and other. worker can currently reach both
+Services by DNS name.
+Restrict worker egress so that:
+  - DNS still works (UDP and TCP port 53 to CoreDNS in kube-system)
+  - worker can reach backend on TCP 80
+  - worker cannot reach other
+Done when: worker resolves and curls backend by Service DNS name, and curl to
+other fails.

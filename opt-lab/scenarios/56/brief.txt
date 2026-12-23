@@ -1,0 +1,4 @@
+Worker node cka-w1 is NotReady. The control plane is healthy.
+Diagnose the worker with systemctl, journalctl, and crictl. Restore kubelet and
+containerd so cka-w1 is Ready again.
+Done when: kubectl get nodes shows cka-w1 Ready.

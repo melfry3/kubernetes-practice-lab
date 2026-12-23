@@ -1,0 +1,3 @@
+kubectl describe node cka-w1
+SSH to the worker. systemctl status kubelet containerd
+journalctl -u kubelet -e

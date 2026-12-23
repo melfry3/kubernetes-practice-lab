@@ -28,7 +28,7 @@ table.cat td.n,table.st td.s{white-space:nowrap}
 .note{font-size:10pt}
 </style></head><body>
 <h1>Linux, Docker, and Kubernetes: hands-on notes (Mon Dec 21, 2026)</h1>
-<p class="sub">SSH to a Linux host &rarr; Linux and Docker basics &rarr; build the Node.js app into an image &rarr; deploy to Kubernetes (K3s/containerd) &rarr; answer through the Service. General commands and reference; the per-lab walkthroughs and traps are in the separate lab walkthrough and traps document. Lab catalog: 43 scenarios. Use <code>lab list</code> and <code>lab next</code>. <b>Rules:</b> Google, official docs and Google's AI search results are allowed; ChatGPT, Copilot, Claude and other AI tools are not. Narrate out loud. Read errors from the top. One change at a time, then re-check.</p>
+<p class="sub">SSH to a Linux host &rarr; Linux and Docker basics &rarr; build the Node.js app into an image &rarr; deploy to Kubernetes (K3s/containerd) &rarr; answer through the Service. General commands and reference; the per-lab walkthroughs and traps are in the separate lab walkthrough and traps document. Lab catalog: 57 scenarios. Use <code>lab list</code> and <code>lab next</code>. <b>Rules:</b> Google, official docs and Google's AI search results are allowed; ChatGPT, Copilot, Claude and other AI tools are not. Narrate out loud. Read errors from the top. One change at a time, then re-check.</p>
 
 <h2>1. Lab commands and catalog</h2>
 <table class="cols"><tbody><tr>
@@ -44,7 +44,7 @@ lab hint N 1
 lab check N
 lab status
 lab reset</pre>
-<p class="note"><code>lab list</code> shows all 43 scenarios with a category. <code>lab start N</code> wipes the machine, then sets up that scenario. <code>lab next</code> starts the next scenario in a random round-robin. A category argument limits the round. <code>lab brief</code> reprints the task. <code>lab hint N 1</code> then 2 then 3. <code>lab check N</code> reports PASS or NOT YET. <code>lab status</code> shows the current scenario, time, and round progress. <code>lab reset</code> is a clean slate and keeps round progress.</p>
+<p class="note"><code>lab list</code> shows all 57 scenarios with a category. <code>lab start N</code> wipes the machine, then sets up that scenario. <code>lab next</code> starts the next scenario in a random round-robin. A category argument limits the round. <code>lab brief</code> reprints the task. <code>lab hint N 1</code> then 2 then 3. <code>lab check N</code> reports PASS or NOT YET. <code>lab status</code> shows the current scenario, time, and round progress. <code>lab reset</code> is a clean slate and keeps round progress.</p>
 <p class="note"><code>lab next</code> does not repeat a scenario until every scenario in that round has come up once. Then a new shuffled round begins. <code>lab start N</code> and <code>lab reset</code> do not change the round. Progress lives in <code>/var/lib/lab</code> and survives logout.</p>
 </td>
 <td class="r">

@@ -1,0 +1,8 @@
+This host is cka-cp. The worker is cka-w1 (192.168.77.21). containerd, kubeadm,
+kubelet, and kubectl are installed. The cluster is not initialized.
+Bootstrap a 2-node cluster:
+  - kubeadm init on cka-cp with pod CIDR 10.244.0.0/16
+  - install a CNI that matches that CIDR (Flannel is fine)
+  - join cka-w1
+  - make kubectl work for your user without sudo
+Done when: nodes cka-cp and cka-w1 are Ready, and CoreDNS pods are Running.

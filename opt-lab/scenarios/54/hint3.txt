@@ -1,0 +1,3 @@
+After restore, change the etcd volume hostPath from /var/lib/etcd to
+/var/lib/etcd-restore. The static pod restarts automatically. Wait for
+kubectl get pods -n kube-system, then kubectl get cm restore-me.

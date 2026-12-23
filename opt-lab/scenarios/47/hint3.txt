@@ -1,0 +1,6 @@
+Edit k8s/logs-pvc.yaml: accessModes ReadWriteOnce, storage 1Gi, storageClassName: manual.
+Edit k8s/logs.yaml: mount logs-pvc at /usr/share/nginx/html.
+kubectl delete pvc logs-pvc
+kubectl apply -f k8s/
+kubectl get pvc logs-pvc
+lab check 47

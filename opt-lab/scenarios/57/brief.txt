@@ -1,0 +1,4 @@
+kubectl on this control plane is failing. The API server static pod is broken.
+Use crictl and the manifests in /etc/kubernetes/manifests to find the bad flag
+or certificate path, fix it, and wait for the control plane to recover.
+Done when: kubectl get nodes works and cka-cp is Ready.

@@ -1,0 +1,5 @@
+Apply an egress NetworkPolicy for app=worker with two egress rules:
+DNS to CoreDNS on 53, and backend pods on port 80.
+Do not add a rule for other.
+Test: kubectl -n secure exec deploy/worker -- curl -sS -m 3 http://backend
+and the same for http://other

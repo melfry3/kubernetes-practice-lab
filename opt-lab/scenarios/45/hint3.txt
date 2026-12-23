@@ -1,0 +1,16 @@
+kubectl edit deploy web
+Add under spec.template.spec:
+  tolerations:
+    - key: cka-lab
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: disk
+                operator: In
+                values: ["ssd"]
+Then kubectl rollout status deploy/web

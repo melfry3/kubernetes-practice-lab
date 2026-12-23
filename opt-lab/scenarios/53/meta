@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="Zero-downtime kubeadm minor upgrade"
+LEVEL="Practice"
+MINUTES="45"

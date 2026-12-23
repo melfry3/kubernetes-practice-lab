@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Root-side lab engine. Not for candidates to read (spoilers).
-export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+if [ -f /etc/rancher/k3s/k3s.yaml ]; then
+  export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+elif [ -f /etc/kubernetes/admin.conf ]; then
+  export KUBECONFIG=/etc/kubernetes/admin.conf
+fi
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 LAB=/opt/lab
 STATE=/var/lib/lab
@@ -84,7 +88,7 @@ case "$action" in
       n=$(cut -d' ' -f1 $STATE/current); t0=$(cut -d' ' -f2 $STATE/current); . $LAB/scenarios/$n/meta
       el=$(( $(date +%s) - t0 )); echo "Current: scenario $((10#$n)) - $TITLE [${CATEGORY:-Kubernetes}] (running $((el/60)) min, target $MINUTES min)"
     else echo "No scenario running. Start one with: lab start 1   or   lab next"; fi
-    for catg in all linux docker kubernetes; do
+    for catg in all linux docker kubernetes cka; do
       f=$(round_file "$catg")
       [ -f "$f" ] || continue
       ROUND=$(awk -F= '/^ROUND=/{print $2}' "$f")

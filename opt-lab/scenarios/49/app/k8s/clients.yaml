@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clients
+  labels:
+    team: frontend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good
+  namespace: clients
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: good
+      role: client
+  template:
+    metadata:
+      labels:
+        app: good
+        role: client
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["sleep", "3600"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad
+  namespace: clients
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad
+  template:
+    metadata:
+      labels:
+        app: bad
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["sleep", "3600"]

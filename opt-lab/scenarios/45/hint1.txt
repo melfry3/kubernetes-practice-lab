@@ -1,0 +1,3 @@
+kubectl get nodes -o custom-columns=NAME:.metadata.name,TAINTS:.spec.taints,LABELS:.metadata.labels
+kubectl describe pod -l app=web
+Pending usually means the scheduler found no matching node.

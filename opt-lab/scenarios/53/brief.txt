@@ -1,0 +1,6 @@
+The 2-node cluster is on Kubernetes v1.32. Upgrade it to v1.33 with kubeadm,
+one node at a time, without leaving the cluster down.
+Order: control plane first (drain, upgrade kubeadm, kubeadm upgrade apply,
+upgrade kubelet and kubectl, uncordon), then the worker (drain, kubeadm upgrade
+node, upgrade kubelet, uncordon).
+Done when: both nodes report v1.33 and Ready, and a test Deployment stays available.

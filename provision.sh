@@ -24,6 +24,35 @@ if ! command -v k3s >/dev/null; then
   curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --write-kubeconfig-mode 600" sh -
 fi
 for i in $(seq 1 60); do k3s kubectl get nodes 2>/dev/null | grep -q ' Ready' && break; sleep 3; done
+# Gateway API CRDs ship with current K3s. Enable Traefik's Gateway provider so
+# scenario 51 can create Gateway and HTTPRoute objects. Older K3s builds get the
+# standard CRDs applied if they are missing.
+mkdir -p /var/lib/rancher/k3s/server/manifests
+cat > /var/lib/rancher/k3s/server/manifests/k3s-traefik-config.yaml <<'EOF'
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    providers:
+      kubernetesIngress:
+        enabled: true
+      kubernetesGateway:
+        enabled: true
+    gateway:
+      enabled: true
+      listeners:
+        web:
+          namespacePolicy:
+            from: All
+EOF
+k3s kubectl apply -f /var/lib/rancher/k3s/server/manifests/k3s-traefik-config.yaml >/dev/null || true
+if ! k3s kubectl get crd gateways.gateway.networking.k8s.io >/dev/null 2>&1; then
+  k3s kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml >/dev/null || true
+fi
+for i in $(seq 1 40); do k3s kubectl get crd gateways.gateway.networking.k8s.io >/dev/null 2>&1 && break; sleep 3; done
 id candidate >/dev/null 2>&1 || useradd -m -s /bin/bash -G docker candidate
 usermod -aG docker candidate
 passwd -l candidate >/dev/null
@@ -54,6 +83,10 @@ chmod 700 /opt/lab/private /opt/lab/solutions /opt/lab/private/lab-root
 # scp from Windows does not keep the executable bit. Setup still runs via bash,
 # and this restores +x so the scripts match the repo.
 chmod 700 /opt/lab/private/*/setup.sh 2>/dev/null || true
+chmod 700 /opt/lab/private/*/check.sh 2>/dev/null || true
+chmod 700 /opt/lab/private/*/fixup.sh 2>/dev/null || true
+chmod 700 /opt/lab/private/common.sh 2>/dev/null || true
+chmod 700 /opt/lab/private/cka-cluster.sh 2>/dev/null || true
 ln -sf /opt/lab/bin/lab /usr/local/bin/lab
 # /opt/lab/bin/lab cannot cd the candidate's shell. Load a function named lab
 # that calls the real command, then returns to ~ after start, next, and reset.
@@ -80,6 +113,7 @@ cat > /etc/motd <<'EOF'
   lab list          see the scenarios
   lab start 1       begin scenario 1 (wipes the cluster first)
   lab next          random round-robin of the scenarios
+  lab next cka      CKA gap-sprint scenarios
   lab hint 1 1      first hint      |   lab check 1   am I done?
   lab reset         clean slate
 

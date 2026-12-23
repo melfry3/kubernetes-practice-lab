@@ -1,0 +1,4 @@
+kubectl -n secure get pods,svc
+kubectl -n kube-system get pods -l k8s-app=kube-dns --show-labels
+kubectl -n kube-system get ns kube-system --show-labels
+If you deny all egress and forget DNS, curl by name fails even to backend.

@@ -1,0 +1,5 @@
+The PVC asks for 2Gi and ReadWriteMany. The PV is 1Gi ReadWriteOnce with
+storageClassName manual. Make the PVC match, including storageClassName: manual
+and volumeName: logs-pv if you want a static bind. Access modes cannot be
+patched on an existing PVC: kubectl delete pvc logs-pvc, then apply the fixed file.
+Then fix the volumeMount on the logs Deployment.

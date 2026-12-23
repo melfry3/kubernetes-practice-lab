@@ -1,0 +1,48 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: America/Denver
+  refresh-installer:
+    update: false
+  network:
+    version: 2
+    ethernets:
+      lan:
+        match:
+          name: "eth*"
+        dhcp4: false
+        addresses: [192.168.77.20/24]
+        routes:
+          - to: default
+            via: 192.168.77.1
+        nameservers:
+          addresses: [1.1.1.1, 8.8.8.8]
+  storage:
+    layout:
+      name: direct
+      match:
+        size: largest
+  identity:
+    hostname: cka-cp
+    username: labadmin
+    realname: Lab Admin
+    password: 'REPLACE_WITH_PASSWORD_HASH'
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - REPLACE_WITH_ADMIN_PUBLIC_KEY
+  packages:
+    - curl
+    - jq
+    - git
+    - vim
+    - nano
+  updates: security
+  shutdown: poweroff
+  late-commands:
+    - echo 'labadmin ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/90-labadmin
+    - chmod 440 /target/etc/sudoers.d/90-labadmin

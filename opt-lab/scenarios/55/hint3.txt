@@ -1,0 +1,12 @@
+helm upgrade --install web ./chart --namespace default --set replicaCount=2 --set image.tag=1.27-alpine
+kubectl apply -k kustomize/overlays/prod
+kubectl apply -f k8s/widget-crd.yaml
+kubectl apply -f - <<EOF
+apiVersion: cka.lab/v1
+kind: Widget
+metadata:
+  name: sample
+spec:
+  size: 3
+EOF
+lab check 55

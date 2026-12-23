@@ -1,0 +1,12 @@
+Namespace edge runs two backends: echo-blue returns "blue" and echo-green returns
+"green". Gateway API CRDs are installed. Traefik is the Gateway controller
+(GatewayClass name traefik, controllerName traefik.io/gateway-controller).
+Create:
+  - Gateway lab-gw in edge, class traefik, HTTP listener on port 8000
+    (Traefik's web entryPoint; the Traefik Service still publishes port 80)
+  - HTTPRoute lab-route in edge attached to lab-gw with:
+      /blue  -> echo-blue:80
+      /green -> echo-green:80
+      /split -> 50% echo-blue and 50% echo-green
+Done when: those paths work through the Gateway address, and /split returns both
+backends across repeated requests.

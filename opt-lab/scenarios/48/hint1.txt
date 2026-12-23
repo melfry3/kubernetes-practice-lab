@@ -1,0 +1,4 @@
+kubectl get sc,pvc
+kubectl describe sc fast-local
+kubectl describe pvc app-data
+Look at provisioner, volumeBindingMode, and the default-class annotation.

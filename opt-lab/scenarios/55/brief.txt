@@ -1,0 +1,8 @@
+~/app has a local Helm chart in chart/, a Kustomize tree in kustomize/, and a
+CRD named widgets.cka.lab in k8s/widget-crd.yaml.
+  - Install the chart as release web in namespace default with replicaCount=2
+    and image.tag=1.27-alpine (Helm upgrade --install is fine)
+  - Apply the prod overlay with kubectl apply -k kustomize/overlays/prod
+  - Install the Widget CRD and create Widget sample with spec.size=3
+Done when: Helm release web is deployed with 2 Ready replicas, the prod overlay
+ConfigMap env=prod exists, the CRD is Established, and Widget sample exists.

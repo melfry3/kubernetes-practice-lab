@@ -1,0 +1,9 @@
+StorageClass fast-local exists but dynamic provisioning fails, and it is not
+the default class. PVC app-data in ~/app/k8s stays Pending.
+  - Fix fast-local so it uses the rancher.io/local-path provisioner
+    (provisioner is immutable; delete and recreate the StorageClass if needed)
+  - Set volumeBindingMode to WaitForFirstConsumer
+  - Make fast-local the default StorageClass (local-path must not stay default)
+  - Create a pod or Deployment named app-data that mounts PVC app-data at /data
+Done when: fast-local is default, app-data is Bound after a consumer exists,
+and the app-data pod is Ready with /data mounted.

@@ -1,0 +1,3 @@
+Add a toleration for key cka-lab, value true, effect NoSchedule.
+Add requiredDuringSchedulingIgnoredDuringExecution node affinity matching disk=ssd.
+Edit the Deployment and apply it. Leave the node taint and label in place.

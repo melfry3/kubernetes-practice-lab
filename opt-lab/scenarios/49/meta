@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="Default-deny NetworkPolicy and selective ingress"
+LEVEL="Practice"
+MINUTES="25"

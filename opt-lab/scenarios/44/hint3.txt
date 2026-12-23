@@ -1,0 +1,5 @@
+kubectl -n team-a create role pod-reader --verb=get,list,watch --resource=pods
+kubectl -n team-a create rolebinding deploy-bot-pods --role=pod-reader --serviceaccount=team-a:deploy-bot
+kubectl create clusterrole node-reader --verb=get,list --resource=nodes
+kubectl create clusterrolebinding deploy-bot-nodes --clusterrole=node-reader --serviceaccount=team-a:deploy-bot
+Then re-run the auth can-i checks from the brief.

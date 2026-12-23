@@ -1,0 +1,6 @@
+Deployment checkout was rolled to a bad image and is stuck.
+  1. Inspect rollout history and status, then roll back to the last good revision.
+  2. Create a HorizontalPodAutoscaler named checkout that targets the checkout
+     Deployment, CPU utilization 50%, minReplicas 1, maxReplicas 4.
+The Deployment already has CPU requests, which HPA needs.
+Done when: checkout is rolled back and Ready, and the HPA matches that spec.

@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="RBAC least-privilege Role and ClusterRole"
+LEVEL="Practice"
+MINUTES="20"

@@ -1,0 +1,6 @@
+etcdctl snapshot save /opt/etcd-backup.db --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+Restore with etcdctl snapshot restore --data-dir=/var/lib/etcd-restore
+Then edit /etc/kubernetes/manifests/etcd.yaml hostPath for etcd-data.

@@ -1,0 +1,4 @@
+helm upgrade --install web ./chart --set replicaCount=2 --set image.tag=1.27-alpine
+kubectl apply -k kustomize/overlays/prod
+kubectl apply -f k8s/widget-crd.yaml
+Then kubectl apply a Widget named sample.

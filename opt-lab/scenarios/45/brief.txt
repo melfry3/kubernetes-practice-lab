@@ -1,0 +1,7 @@
+The only node is tainted with cka-lab=true:NoSchedule and labeled disk=ssd.
+Deployment web in namespace default stays Pending.
+Schedule web onto that node:
+  - tolerate the cka-lab=true:NoSchedule taint
+  - require node affinity for disk=ssd
+Do not remove the taint or the label. Other scenarios must keep working after lab reset.
+Done when: the web Deployment has 1 Ready pod on the labeled node.

@@ -1,0 +1,4 @@
+On cka-cp: drain, switch the apt repo to v1.33, apt-get install kubeadm=...,
+sudo kubeadm upgrade plan, sudo kubeadm upgrade apply v1.33.x, then kubelet and kubectl,
+systemctl daemon-reload && systemctl restart kubelet, uncordon.
+Repeat the worker steps with kubeadm upgrade node.
