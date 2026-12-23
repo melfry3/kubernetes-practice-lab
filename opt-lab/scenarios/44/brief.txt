@@ -1,0 +1,8 @@
+Namespace team-a has a ServiceAccount named deploy-bot. It cannot list Pods
+in team-a and it cannot list Nodes.
+Give deploy-bot least-privilege access:
+  - In team-a: get, list, and watch Pods (Role + RoleBinding)
+  - Cluster-wide: get and list Nodes (ClusterRole + ClusterRoleBinding)
+Do not grant write access, and do not grant Secret access.
+Done when: kubectl auth can-i confirms the allowed verbs for
+system:serviceaccount:team-a:deploy-bot, and the denied verbs stay denied.

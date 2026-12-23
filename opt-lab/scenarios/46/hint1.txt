@@ -1,0 +1,4 @@
+kubectl rollout status deploy/checkout
+kubectl rollout history deploy/checkout
+kubectl describe deploy checkout
+kubectl get pods -l app=checkout

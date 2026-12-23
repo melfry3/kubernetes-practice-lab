@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="Bootstrap a 2-node kubeadm cluster"
+LEVEL="Practice"
+MINUTES="40"

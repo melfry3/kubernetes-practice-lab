@@ -1,0 +1,8 @@
+A static PersistentVolume named logs-pv already exists: 1Gi, ReadWriteOnce,
+Retain, storageClassName manual, hostPath /mnt/cka-logs.
+PVC logs-pvc in ~/app/k8s does not bind to it, and the logs pod does not mount
+the claim at /usr/share/nginx/html.
+Fix the PVC so it binds to logs-pv, then mount that claim in the logs Deployment.
+PVC access modes are immutable, so delete and recreate the claim if needed.
+Done when: PVC logs-pvc is Bound to logs-pv, the pod is Ready, and /usr/share/nginx/html
+comes from that claim.

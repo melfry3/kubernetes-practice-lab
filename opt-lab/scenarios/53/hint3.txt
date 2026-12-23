@@ -1,0 +1,4 @@
+Follow kubeadm upgrade apply on the control plane, then kubeadm upgrade node on
+cka-w1. Keep at least one node Ready while you drain the other if you can; with
+two nodes, drain the control plane only after the worker is Ready, then reverse.
+lab check 53 looks for Ready nodes on v1.33.

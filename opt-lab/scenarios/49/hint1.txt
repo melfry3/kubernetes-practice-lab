@@ -1,0 +1,4 @@
+kubectl get ns --show-labels
+kubectl -n shop get pods,svc
+kubectl -n clients get pods --show-labels
+From a client: kubectl -n clients exec deploy/good -- curl -sS -m 3 http://api.shop.svc

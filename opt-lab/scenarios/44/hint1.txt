@@ -1,0 +1,3 @@
+kubectl -n team-a get sa,role,rolebinding
+kubectl auth can-i list pods --as=system:serviceaccount:team-a:deploy-bot -n team-a
+A Role only applies inside one namespace. Nodes are cluster-scoped.

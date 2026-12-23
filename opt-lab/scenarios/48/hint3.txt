@@ -1,0 +1,7 @@
+kubectl get sc local-path -o yaml   # copy the provisioner
+# recreate or patch fast-local with that provisioner and WaitForFirstConsumer
+kubectl annotate sc local-path storageclass.kubernetes.io/is-default-class-
+kubectl annotate sc fast-local storageclass.kubernetes.io/is-default-class=true --overwrite
+# add a Deployment app-data that mounts PVC app-data at /data
+kubectl apply -f k8s/
+lab check 48

@@ -1,0 +1,3 @@
+The planted fault points --tls-cert-file at /etc/kubernetes/pki/apiserver.crt.missing.
+Set it back to /etc/kubernetes/pki/apiserver.crt, save, wait for the apiserver
+container, then kubectl get nodes.

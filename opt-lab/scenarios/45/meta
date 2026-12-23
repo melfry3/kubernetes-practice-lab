@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="Taints, tolerations and node affinity"
+LEVEL="Practice"
+MINUTES="20"

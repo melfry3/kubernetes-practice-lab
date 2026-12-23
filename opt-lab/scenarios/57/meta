@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="Recover a broken control-plane static pod"
+LEVEL="Practice"
+MINUTES="25"

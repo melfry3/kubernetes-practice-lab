@@ -1,0 +1,4 @@
+provisioner must be rancher.io/local-path (the K3s local-path provisioner).
+volumeBindingMode: WaitForFirstConsumer means the PVC stays Pending until a pod uses it.
+Default class annotation: storageclass.kubernetes.io/is-default-class=true
+Remove that annotation from local-path.

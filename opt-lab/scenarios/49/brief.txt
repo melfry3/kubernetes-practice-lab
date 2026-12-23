@@ -1,0 +1,8 @@
+Namespace shop runs Service api (nginx) on port 80. Namespace clients is labeled
+team=frontend and has two client pods: good (label role=client) and bad (no role label).
+Apply NetworkPolicies in shop so that:
+  - default deny all ingress to pods in shop
+  - allow ingress to pods labeled app=api only from pods labeled role=client
+    in namespaces labeled team=frontend
+Done when: live in-cluster requests from the good client succeed, and requests
+from the bad client and from a default-namespace probe fail.

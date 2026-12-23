@@ -1,0 +1,3 @@
+First NetworkPolicy: podSelector {}, policyTypes Ingress, no ingress rules (default deny).
+Second: podSelector app=api, ingress from namespaceSelector team=frontend AND
+podSelector role=client. Both selectors in one from item means AND.

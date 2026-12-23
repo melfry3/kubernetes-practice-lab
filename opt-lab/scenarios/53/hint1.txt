@@ -1,0 +1,3 @@
+kubectl get nodes -o wide
+Read the kubeadm upgrade docs for your versions. Unhold packages before apt install.
+kubectl drain NODE --ignore-daemonsets --delete-emptydir-data

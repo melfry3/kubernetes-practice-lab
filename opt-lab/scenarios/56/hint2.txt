@@ -1,0 +1,4 @@
+On cka-w1, read /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+A broken --config path keeps kubelet from starting. Compare with a known-good
+drop-in: KUBELET_CONFIG_ARGS=--config=/var/lib/kubelet/config.yaml
+Then daemon-reload and restart kubelet.

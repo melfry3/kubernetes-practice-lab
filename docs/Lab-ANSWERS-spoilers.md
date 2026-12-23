@@ -511,3 +511,185 @@ kubectl apply -f k8s/
 lab check 43
 ~~~
 
+## 44. RBAC least-privilege Role and ClusterRole
+
+Category: CKA
+
+Fault: ServiceAccount deploy-bot cannot list pods or nodes. The planted Role only allows get pods.
+Fix: Role and RoleBinding for pods in team-a; ClusterRole and ClusterRoleBinding for nodes. No write or Secret access.
+
+~~~
+kubectl -n team-a create role pod-reader --verb=get,list,watch --resource=pods
+kubectl -n team-a create rolebinding deploy-bot-pods --role=pod-reader --serviceaccount=team-a:deploy-bot
+kubectl create clusterrole node-reader --verb=get,list --resource=nodes
+kubectl create clusterrolebinding deploy-bot-nodes --clusterrole=node-reader --serviceaccount=team-a:deploy-bot
+lab check 44
+~~~
+
+## 45. Taints, tolerations and node affinity
+
+Category: CKA
+
+Fault: the node is tainted cka-lab=true:NoSchedule and labeled disk=ssd. Deployment web has no matching toleration or affinity.
+Fix: add both to the pod template. Leave the taint and label in place.
+
+~~~
+# add toleration for cka-lab:NoSchedule and required nodeAffinity disk=ssd
+kubectl apply -f k8s/web.yaml
+lab check 45
+~~~
+
+## 46. Rolling updates, rollbacks and HPA
+
+Category: CKA
+
+Fault: checkout was rolled to nginx:cka-broken-rollout. HPA is missing.
+Fix: rollout undo, then HPA at 50% CPU, min 1, max 4.
+
+~~~
+kubectl rollout undo deploy/checkout
+kubectl autoscale deploy/checkout --name=checkout --cpu=50% --min=1 --max=4
+lab check 46
+~~~
+
+## 47. Static PV PVC binding and reclaim policy
+
+Category: CKA
+
+Fault: PVC asks for 2Gi ReadWriteMany; the PV is 1Gi ReadWriteOnce. The Deployment mounts the claim at /data.
+Fix: match the PVC to the PV and mount it at /usr/share/nginx/html.
+
+~~~
+# logs-pvc.yaml: ReadWriteOnce, 1Gi, storageClassName manual
+# logs.yaml: mountPath /usr/share/nginx/html
+kubectl delete pvc logs-pvc
+kubectl apply -f k8s/
+lab check 47
+~~~
+
+## 48. Dynamic StorageClass and default class
+
+Category: CKA
+
+Fault: StorageClass fast-local has a dummy provisioner and Immediate binding, and it is not default. No consumer mounts app-data.
+Fix: rancher.io/local-path, WaitForFirstConsumer, mark fast-local default, unmark local-path, run a consumer that mounts /data.
+
+~~~
+kubectl delete sc fast-local
+# apply corrected fast-local, switch default annotations, create Deployment app-data
+kubectl apply -f k8s/
+lab check 48
+~~~
+
+## 49. Default-deny NetworkPolicy and selective ingress
+
+Category: CKA
+
+Fault: shop has no NetworkPolicy.
+Fix: default-deny ingress, then allow role=client pods from namespaces labeled team=frontend.
+
+~~~
+# apply default-deny-ingress and allow-clients in namespace shop
+lab check 49
+~~~
+
+## 50. Egress NetworkPolicy with DNS allowed
+
+Category: CKA
+
+Fault: worker egress is unrestricted.
+Fix: allow UDP/TCP 53 to CoreDNS and TCP 80 to backend only.
+
+~~~
+# apply worker-egress NetworkPolicy in namespace secure
+lab check 50
+~~~
+
+## 51. Gateway API path routing and traffic split
+
+Category: CKA
+
+Create Gateway lab-gw (listener port 8000) and HTTPRoute lab-route in namespace edge. /blue to echo-blue, /green to echo-green, /split weighted 50/50.
+
+~~~
+# apply Gateway lab-gw (class traefik) and HTTPRoute lab-route
+lab check 51
+~~~
+
+## 52. Bootstrap a 2-node kubeadm cluster
+
+Category: CKA
+
+The cluster is reset. Initialize with kubeadm, install Flannel, join cka-w1, copy admin.conf.
+
+~~~
+sudo kubeadm init --apiserver-advertise-address=192.168.77.20 --pod-network-cidr=10.244.0.0/16
+mkdir -p ~/.kube && sudo cp /etc/kubernetes/admin.conf ~/.kube/config && sudo chown $USER: ~/.kube/config
+kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+# join command on cka-w1
+lab check 52
+~~~
+
+## 53. Zero-downtime kubeadm minor upgrade
+
+Category: CKA
+
+Upgrade both nodes from v1.32 to v1.33 with kubeadm, draining one node at a time.
+
+~~~
+# control plane: drain, kubeadm upgrade apply, kubelet/kubectl, uncordon
+# worker: drain, kubeadm upgrade node, kubelet, uncordon
+lab check 53
+~~~
+
+## 54. etcd snapshot backup and restore
+
+Category: CKA
+
+Save /opt/etcd-backup.db, delete restore-me, restore to /var/lib/etcd-restore, point etcd.yaml at that data dir.
+
+~~~
+sudo ETCDCTL_API=3 etcdctl snapshot save /opt/etcd-backup.db --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key
+# restore and edit etcd.yaml hostPath
+lab check 54
+~~~
+
+## 55. Helm, Kustomize and CRDs
+
+Category: CKA
+
+~~~
+helm upgrade --install web ./chart --set replicaCount=2 --set image.tag=1.27-alpine
+kubectl apply -k kustomize/overlays/prod
+kubectl apply -f k8s/widget-crd.yaml
+# create Widget sample with spec.size=3
+lab check 55
+~~~
+
+## 56. Fix a NotReady worker node
+
+Category: CKA
+
+Fault: cka-w1 kubelet drop-in points at config.yaml.broken.
+Fix: restore the config path, daemon-reload, restart kubelet.
+
+~~~
+# on cka-w1
+sudo sed -i 's|config.yaml.broken|config.yaml|' /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+sudo systemctl daemon-reload && sudo systemctl restart kubelet
+lab check 56
+~~~
+
+## 57. Recover a broken control-plane static pod
+
+Category: CKA
+
+Fault: kube-apiserver --tls-cert-file points at apiserver.crt.missing.
+Fix: restore /etc/kubernetes/pki/apiserver.crt in the static pod manifest.
+
+~~~
+sudo crictl ps -a
+# edit /etc/kubernetes/manifests/kube-apiserver.yaml
+lab check 57
+~~~
+

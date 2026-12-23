@@ -1,0 +1,5 @@
+Create two NetworkPolicy manifests in shop:
+1) default-deny-ingress with podSelector: {} and policyTypes: [Ingress]
+2) allow-clients selecting app=api, allowing TCP 80 from namespaces team=frontend
+   and pods role=client
+Apply them, then retest curl from good and bad.

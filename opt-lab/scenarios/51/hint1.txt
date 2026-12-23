@@ -1,0 +1,4 @@
+kubectl get gatewayclass,crd | grep -i gateway
+kubectl -n edge get deploy,svc
+kubectl api-resources | grep -i gateway
+The HTTPRoute parentRefs must name the Gateway.

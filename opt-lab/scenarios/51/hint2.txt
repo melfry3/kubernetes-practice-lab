@@ -1,0 +1,5 @@
+Gateway spec.gatewayClassName: traefik
+listeners: name http, protocol HTTP, port 8000, allowedRoutes from Same namespace.
+Port 8000 matches Traefik's container entryPoint. Port 80 on the Gateway stays unprogrammed.
+HTTPRoute rules use matches.path PathPrefix and backendRefs with port 80.
+Traffic split is two backendRefs on the same rule, each with weight 50.

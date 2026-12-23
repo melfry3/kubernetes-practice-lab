@@ -1,0 +1,4 @@
+helm list -A
+kubectl kustomize kustomize/overlays/prod
+kubectl get crd
+Read chart/values.yaml before you override it.

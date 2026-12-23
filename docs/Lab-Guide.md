@@ -157,10 +157,10 @@ After **every** change: apply it, then rerun `kubectl get pods` and see what cha
 ## 5. Using the lab command
 
 ~~~
-lab list          # all 43 scenarios, with Linux / Docker / Kubernetes
+lab list          # all 57 scenarios, with Linux / Docker / Kubernetes / CKA
 lab start 1       # wipes the cluster and ~/app, then sets up scenario 1 and prints the task
 lab next          # next scenario in a random round-robin of every category
-lab next linux    # same, limited to Linux (also: docker, kubernetes)
+lab next linux    # same, limited to Linux (also: docker, kubernetes, cka)
 lab brief         # show the current task again (also in ~/app/README.md)
 lab hint 1 1      # hint 1 (nudge), then 2, then 3 (nearly the answer)
 lab check 1       # PASS / NOT YET, with what's still wrong and your elapsed time
@@ -168,9 +168,9 @@ lab status        # current scenario, time on it, and round-robin progress
 lab reset         # clean slate; round-robin progress is kept
 ~~~
 
-`lab start` always wipes everything first, so you can redo any scenario as often as you like. `lab next` draws scenarios in a random order and does not repeat one until every scenario in that round has come up once. When the round is finished, the next `lab next` starts a new shuffled round. `lab next linux`, `lab next docker`, and `lab next kubernetes` keep a separate round for that category. A manual `lab start N` does not consume or skip a round slot, and `lab reset` does not reshuffle or rewind the round. After `lab start`, `lab next`, or `lab reset`, the shell returns to `~`. Other `lab` commands leave the current directory unchanged.
+`lab start` always wipes everything first, so you can redo any scenario as often as you like. `lab next` draws scenarios in a random order and does not repeat one until every scenario in that round has come up once. When the round is finished, the next `lab next` starts a new shuffled round. `lab next linux`, `lab next docker`, `lab next kubernetes`, and `lab next cka` keep a separate round for that category. A manual `lab start N` does not consume or skip a round slot, and `lab reset` does not reshuffle or rewind the round. After `lab start`, `lab next`, or `lab reset`, the shell returns to `~`. Other `lab` commands leave the current directory unchanged.
 
-The catalog order is Linux and SSH first (1–11), then Docker (12–19), then Kubernetes (20–41), with the timed rehearsals at the end (42–43). If you already practiced the original 16 Kubernetes labs, they moved: old 1–12 are now 21–32, old 13 is now 20, old 14 is now 33, old 15 is now 42, and old 16 is now 43. If you already used the previous 43-scenario catalog, Docker 12 is now 16, Docker 13–16 are now 12–15, Kubernetes 20–31 are now 21–32, and Kubernetes 32 is now 20.
+The catalog order is Linux and SSH first (1–11), then Docker (12–19), then Kubernetes (20–41), with the timed rehearsals at 42–43, then the CKA gap sprint at 44–57. Days 1–4 of that sprint (44–51) run on this K3s VM. Days 5–8 (52–57) need the kubeadm VMs in `docs/CKA-Sprint-Guide.md`. If you already practiced the original 16 Kubernetes labs, they moved: old 1–12 are now 21–32, old 13 is now 20, old 14 is now 33, old 15 is now 42, and old 16 is now 43. If you already used the previous 43-scenario catalog, Docker 12 is now 16, Docker 13–16 are now 12–15, Kubernetes 20–31 are now 21–32, and Kubernetes 32 is now 20.
 
 For Kubernetes scenarios 20, 22 through 25, and 27 through 41, setup also builds the scenario image and imports it into K3s. After `lab start`, confirm that image is present before you debug the pod:
 
@@ -480,6 +480,20 @@ If you already used the previous 43-scenario catalog: Docker 12→16, 13→12, 1
 | 41 | Kubernetes | Startup probe never succeeds | 15 min | startupProbe path and port. |
 | 42 | Kubernetes | Combined A: ship notes-api | 30 min, timed | Three planted faults plus the import. Narrate out loud. |
 | 43 | Kubernetes | Combined B: exam rehearsal | 60 min, timed | Four layers of faults. Full dress rehearsal: talk the whole time, Google allowed, no AI. |
+| 44 | CKA | RBAC least-privilege Role and ClusterRole | 20 min | Role, RoleBinding, ClusterRole, ClusterRoleBinding, `kubectl auth can-i --as`. |
+| 45 | CKA | Taints, tolerations and node affinity | 20 min | Tolerate `NoSchedule` and require `disk=ssd`. Do not remove the taint. |
+| 46 | CKA | Rolling updates, rollbacks and HPA | 25 min | `kubectl rollout undo`, then an HPA at 50% CPU. |
+| 47 | CKA | Static PV PVC binding and reclaim policy | 20 min | Bind a Retain ReadWriteOnce PV and mount the claim. |
+| 48 | CKA | Dynamic StorageClass and default class | 20 min | Fix the provisioner, `WaitForFirstConsumer`, and the default class. |
+| 49 | CKA | Default-deny NetworkPolicy and selective ingress | 25 min | Default deny in `shop`; allow only labeled clients from `team=frontend`. |
+| 50 | CKA | Egress NetworkPolicy with DNS allowed | 25 min | Allow DNS and one backend; block the other Service. |
+| 51 | CKA | Gateway API path routing and traffic split | 30 min | `Gateway` listener 8000 and `HTTPRoute` for `/blue`, `/green`, and `/split`. |
+| 52 | CKA | Bootstrap a 2-node kubeadm cluster | 40 min | kubeadm init, CNI, worker join. Runs on `cka-cp`. |
+| 53 | CKA | Zero-downtime kubeadm minor upgrade | 45 min | Drain, upgrade control plane, then worker, from v1.32 to v1.33. |
+| 54 | CKA | etcd snapshot backup and restore | 35 min | `etcdctl snapshot save` and restore to a new data dir. |
+| 55 | CKA | Helm, Kustomize and CRDs | 30 min | Helm value overrides, `kubectl apply -k`, CRD and custom resource. |
+| 56 | CKA | Fix a NotReady worker node | 25 min | kubelet drop-in on `cka-w1`; `systemctl`, `journalctl`, `crictl`. |
+| 57 | CKA | Recover a broken control-plane static pod | 25 min | API server manifest; `crictl logs` while kubectl is down. |
 
 Rules: start with `lab start N` or `lab next`, read `~/app/README.md`, and run the loop. Wait at least 5 minutes before `lab hint N 1`. When you change code or the Dockerfile, rebuild with a **new tag** (1.1, 1.2...). For Kubernetes, import the new tag and update `image:` in the manifest, so you never wonder which version is running.
 

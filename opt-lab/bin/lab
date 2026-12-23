@@ -7,7 +7,7 @@ Usage:
   lab list              list all scenarios
   lab start N           wipe the cluster + ~/app, then set up scenario N
   lab next [CAT]        start the next scenario in a random round-robin
-                        CAT is optional: linux, docker, or kubernetes
+                        CAT is optional: linux, docker, kubernetes, or cka
                         (default: all categories). No scenario repeats until
                         every scenario in that round has come up once.
   lab brief [N]         show the task for scenario N (default: current)
@@ -26,6 +26,7 @@ norm_cat() {
     linux|lin) echo linux ;;
     docker|dock) echo docker ;;
     kubernetes|k8s|kube) echo kubernetes ;;
+    cka) echo cka ;;
     *) return 1 ;;
   esac
 }
@@ -42,7 +43,7 @@ case "$cmd" in
     n=$(pad "$1"); [ -d "$LAB/scenarios/$n" ] || { echo "No scenario $1 (try: lab list)"; exit 1; }
     sudo "$LAB/private/lab-root" start "$n" "$USER" ;;
   next)
-    catg=$(norm_cat "${1:-all}") || { echo "Unknown category '${1}'. Use: linux, docker, kubernetes, or omit for all."; exit 1; }
+    catg=$(norm_cat "${1:-all}") || { echo "Unknown category '${1}'. Use: linux, docker, kubernetes, cka, or omit for all."; exit 1; }
     sudo "$LAB/private/lab-root" next "$catg" "$USER" ;;
   brief)
     n=$(pad "${1:-$(cur)}" 2>/dev/null); [ -d "$LAB/scenarios/$n" ] || { echo "No scenario selected. Try: lab list"; exit 1; }

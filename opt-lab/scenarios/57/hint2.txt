@@ -1,0 +1,3 @@
+Read /etc/kubernetes/manifests/kube-apiserver.yaml. Compare certificate paths
+with ls /etc/kubernetes/pki. A wrong --tls-cert-file or --client-ca-file stops
+the API server. Static pods restart when you save a corrected manifest.

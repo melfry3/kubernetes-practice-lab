@@ -1,14 +1,16 @@
 # Kubernetes practice lab
 
-Hands-on Kubernetes scenarios on a single-node K3s VM. Each scenario starts broken. Diagnose it, fix it, and check it with `lab check`.
+Hands-on Kubernetes scenarios on a single-node K3s VM. Each scenario starts broken. Diagnose it, fix it, and check it with `lab check`. Scenarios 44–51 are CKA gap labs on that same K3s VM. Scenarios 52–57 run on a separate 2-node kubeadm cluster.
 
 ## Contents
 
-- `opt-lab/` is the lab engine, the 43 scenarios, hints, and solutions. Scenarios 1–11 are Linux, 12–19 are Docker, 20–41 are Kubernetes, and 42–43 are the timed Kubernetes rehearsals.
-- `provision.sh` installs the lab on the VM.
+- `opt-lab/` is the lab engine, the 57 scenarios, hints, and solutions. Scenarios 1–11 are Linux, 12–19 are Docker, 20–41 are Kubernetes, 42–43 are the timed Kubernetes rehearsals, and 44–57 are the CKA gap sprint.
+- `provision.sh` installs the lab on the K3s VM.
 - `setup/user-data` and `setup/meta-data` are the Ubuntu autoinstall files. Fill in the two placeholders before building the seed ISO.
 - `setup/create-vm.ps1` creates the Hyper-V VM, the internal switch, and the NAT network.
+- `setup/cka-kubeadm/` creates and provisions the 2-node kubeadm VMs `cka-cp` and `cka-w1`.
 - `docs/Lab-Guide.md` is the walkthrough guide.
+- `docs/CKA-Sprint-Guide.md` is the 10-day CKA schedule, K3s re-provision steps, and kubeadm VM setup.
 - `docs/lab-notes.html` is the printable hands-on notes.
 - `docs/lab-notes.pdf` is the printable notes.
 - `docs/Lab-ANSWERS-spoilers.md` is the answer key. Don't open it until you have passed a scenario or given up on it.
@@ -123,7 +125,7 @@ lab list
 lab start 1
 ```
 
-`lab start 1` should print `Setting up scenario 1` with no scenario title. `lab list` shows 43 scenarios, with a category of Linux, Docker, or Kubernetes.
+`lab start 1` should print `Setting up scenario 1` with no scenario title. `lab list` shows 57 scenarios, with a category of Linux, Docker, Kubernetes, or CKA. After you pull new CKA labs onto an existing `k8s-lab` VM, re-run `provision.sh` as in `docs/CKA-Sprint-Guide.md`, then `lab start 44`.
 
 ## Commands
 
@@ -132,11 +134,12 @@ lab list
 lab start N
 lab next
 lab next linux
+lab next cka
 lab hint N 1
 lab check N
 lab reset
 ```
 
-`lab next` starts the next scenario in a random round-robin. It prints the scenario number and how far through the round you are. A scenario does not repeat until every scenario in that round has come up once; then a new shuffled round begins. `lab next linux`, `lab next docker`, and `lab next kubernetes` limit the round to one category. The default is all scenarios. Round progress is stored in `/var/lib/lab` and survives logout. `lab reset` and `lab start N` do not change the round: reset only cleans the machine, and a manual start does not consume or skip a round slot.
+`lab next` starts the next scenario in a random round-robin. It prints the scenario number and how far through the round you are. A scenario does not repeat until every scenario in that round has come up once; then a new shuffled round begins. `lab next linux`, `lab next docker`, `lab next kubernetes`, and `lab next cka` limit the round to one category. The default is all scenarios. Round progress is stored in `/var/lib/lab` and survives logout. `lab reset` and `lab start N` do not change the round: reset only cleans the machine, and a manual start does not consume or skip a round slot.
 
 `lab start`, `lab next`, and `lab reset` return the shell to `~`. Other `lab` commands leave the current directory unchanged. That happens in a shell function named `lab`, because `/opt/lab/bin/lab` cannot change the directory of the shell that ran it.

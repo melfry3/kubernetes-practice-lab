@@ -1,0 +1,5 @@
+kubectl rollout undo deploy/checkout
+kubectl rollout status deploy/checkout
+kubectl autoscale deploy/checkout --name=checkout --cpu=50% --min=1 --max=4
+kubectl get hpa checkout
+lab check 46

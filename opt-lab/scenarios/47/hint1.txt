@@ -1,0 +1,3 @@
+kubectl get pv,pvc
+kubectl describe pvc logs-pvc
+Compare capacity, accessModes, and storageClassName on the PV and the PVC.

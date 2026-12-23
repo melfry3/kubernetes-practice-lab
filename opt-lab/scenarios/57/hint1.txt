@@ -1,0 +1,4 @@
+kubectl get nodes
+sudo crictl ps -a | grep apiserver
+sudo crictl logs CONTAINER_ID
+sudo ls /etc/kubernetes/manifests

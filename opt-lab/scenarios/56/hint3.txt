@@ -1,0 +1,6 @@
+On cka-w1:
+sudo sed -i 's|config.yaml.broken|config.yaml|' /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+sudo systemctl is-active kubelet containerd
+kubectl get nodes

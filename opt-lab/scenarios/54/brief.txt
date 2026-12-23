@@ -1,0 +1,9 @@
+ConfigMap restore-me exists in namespace default. Take an etcd snapshot, then
+prove you can restore it:
+  - save a snapshot to /opt/etcd-backup.db
+  - delete ConfigMap restore-me
+  - restore the snapshot to a new data dir /var/lib/etcd-restore
+  - point the etcd static pod at that data dir
+  - confirm restore-me is back
+Done when: /opt/etcd-backup.db is a valid snapshot, etcd uses /var/lib/etcd-restore,
+and ConfigMap restore-me exists again.

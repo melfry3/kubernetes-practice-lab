@@ -1,0 +1,4 @@
+CATEGORY="CKA"
+TITLE="Egress NetworkPolicy with DNS allowed"
+LEVEL="Practice"
+MINUTES="25"

@@ -30,7 +30,7 @@ Get-VM k8s-lab
 ssh -i C:\Labs\k8s-lab\keys\lab_key candidate@192.168.77.10 "hostname; lab list; kubectl get nodes"
 ```
 
-If the keys are somewhere else, use that path. Success is hostname `k8s-lab`, 43 scenarios in `lab list`, and one Ready node named `k8s-lab`.
+If the keys are somewhere else, use that path. Success is hostname `k8s-lab`, 57 scenarios in `lab list`, and one Ready node named `k8s-lab`. Scenarios 52–57 are listed there but start only on the kubeadm control plane `cka-cp`.
 
 ## Confirm a new install
 

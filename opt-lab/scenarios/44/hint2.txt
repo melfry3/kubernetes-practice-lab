@@ -1,0 +1,4 @@
+Create Role pod-reader in team-a with verbs get, list, watch on pods.
+Bind it to ServiceAccount deploy-bot.
+Create ClusterRole node-reader for get and list on nodes, then a ClusterRoleBinding
+whose subject is that same ServiceAccount (kind, name, and namespace).

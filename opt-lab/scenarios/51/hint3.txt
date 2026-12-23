@@ -1,0 +1,6 @@
+Write Gateway lab-gw and HTTPRoute lab-route in namespace edge.
+Paths /blue, /green, and /split as in the brief.
+kubectl apply -f your files
+kubectl -n edge get gateway,httproute
+Find the Traefik ClusterIP and curl /blue, /green, and /split on port 80.
+If the Gateway stays Programmed=False, describe it: the listener port must be 8000.
